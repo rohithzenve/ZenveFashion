@@ -214,9 +214,9 @@ The project is divided into two dedicated teams: Frontend and Backend.
 
 ### Backend
 
-- Python
-- Django REST Framework
-- PostgreSQL
+- Java
+- springboot Framework
+- mysql
 - REST API architecture
 - Authentication and authorization
 - Database indexing and query optimization
