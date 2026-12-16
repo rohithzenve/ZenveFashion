@@ -17,6 +17,9 @@ const getPageNumbers = (currentPage, totalPages) => {
   return pages
 }
 
+const arrowButtonClasses =
+  'flex h-10 w-10 items-center justify-center rounded-sm border border-line bg-white text-forest-900 transition hover:border-forest-900 disabled:cursor-not-allowed disabled:opacity-40'
+
 function Pagination({ currentPage, totalPages, onPageChange }) {
   if (totalPages <= 1) {
     return null
@@ -25,19 +28,19 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
   const pageNumbers = getPageNumbers(currentPage, totalPages)
 
   return (
-    <nav className="mt-10 flex items-center justify-center gap-2">
+    <nav className="mt-14 flex items-center justify-center gap-2">
       <button
         type="button"
         disabled={currentPage === 1}
         onClick={() => onPageChange(currentPage - 1)}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white transition hover:border-gold-400 hover:text-gold-300 disabled:cursor-not-allowed disabled:opacity-30"
+        className={arrowButtonClasses}
       >
         <ChevronLeft size={16} />
       </button>
 
       {pageNumbers.map((page) =>
         typeof page === 'string' ? (
-          <span key={page} className="px-1 text-white/40">
+          <span key={page} className="px-1 text-muted">
             ...
           </span>
         ) : (
@@ -45,10 +48,10 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
             key={page}
             type="button"
             onClick={() => onPageChange(page)}
-            className={`h-9 w-9 rounded-lg border text-sm transition active:scale-95 ${
+            className={`h-10 w-10 rounded-sm border text-sm transition active:scale-95 ${
               page === currentPage
-                ? 'border-gold-400 bg-gold-400 font-semibold text-forest-950'
-                : 'border-white/20 text-white hover:border-gold-400 hover:text-gold-300'
+                ? 'border-forest-900 bg-forest-900 text-white'
+                : 'border-line bg-white text-forest-950 hover:border-forest-900'
             }`}
           >
             {page}
@@ -60,7 +63,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
         type="button"
         disabled={currentPage === totalPages}
         onClick={() => onPageChange(currentPage + 1)}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white transition hover:border-gold-400 hover:text-gold-300 disabled:cursor-not-allowed disabled:opacity-30"
+        className={arrowButtonClasses}
       >
         <ChevronRight size={16} />
       </button>

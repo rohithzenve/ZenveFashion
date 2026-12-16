@@ -1,42 +1,33 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
 import { collections } from '../../data/siteContent'
 import SectionHeading from '../common/SectionHeading'
 
 function CollectionSection() {
   return (
-    <section className="mt-16">
-      <SectionHeading
-        eyebrow="Three worlds, one wardrobe"
-        title="Choose your collection"
-      />
+    <section className="py-20 md:py-[88px]">
+      <div className="mx-auto max-w-[1280px] px-4 md:px-14">
+        <SectionHeading title="The collections" />
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {collections.map((collection) => (
-          <Link
-            key={collection.audience}
-            to={`/shop?audience=${collection.audience}`}
-            className="group relative block aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 md:aspect-[3/4]"
-          >
-            <img
-              src={collection.image}
-              alt={collection.title}
-              loading="lazy"
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/30 to-transparent" />
-            <div className="absolute bottom-0 p-5">
-              <h3 className="font-display text-2xl font-semibold text-white">
+        <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+          {collections.map((collection) => (
+            <Link
+              key={collection.audience}
+              to={`/shop?audience=${collection.audience}`}
+              className="group relative block aspect-[3/4] overflow-hidden bg-ivory"
+            >
+              <img
+                src={collection.image}
+                alt={collection.title}
+                loading="lazy"
+                className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-forest-950/70 via-transparent to-transparent" />
+              <h3 className="absolute bottom-5 left-5 font-display text-3xl font-medium text-white">
                 {collection.title}
               </h3>
-              <p className="mt-1 text-sm text-white/70">{collection.text}</p>
-              <span className="mt-3 flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300 transition group-hover:gap-2">
-                Explore
-                <ArrowRight size={14} />
-              </span>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   )

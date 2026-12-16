@@ -1,8 +1,43 @@
 export const audienceOptions = [
-  { value: 'people', label: 'People' },
-  { value: 'pets', label: 'Pets' },
-  { value: 'twin', label: 'Twin' },
+  {
+    value: 'men',
+    label: 'Men',
+    description: 'Pieces for every season.',
+  },
+  {
+    value: 'women',
+    label: 'Women',
+    description: 'Pieces for every season.',
+  },
+  {
+    value: 'pets',
+    label: 'Pets',
+    description: 'Outfits for dogs and kittens.',
+  },
+  {
+    value: 'twin',
+    label: 'Twinning',
+    description: 'Matching sets for you and your pet.',
+  },
 ]
+
+export const petTypeOptions = [
+  {
+    value: 'dog',
+    label: 'Dogs',
+    description: 'Outfits cut separately for male dogs and female dogs.',
+  },
+  {
+    value: 'kitten',
+    label: 'Kittens',
+    description: 'Outfits cut separately for male kittens and female kittens.',
+  },
+]
+
+export const twinForDescriptions = {
+  men: 'Matching sets for men and their pets.',
+  women: 'Matching sets for women and their pets.',
+}
 
 export const categoryOptions = [
   { value: 'all', label: 'All' },
@@ -24,3 +59,6 @@ export const sortOptions = [
   { value: 'priceLowToHigh', label: 'Price: Low to High' },
   { value: 'priceHighToLow', label: 'Price: High to Low' },
 ]
+
+export const defaultShopDescription =
+  'Outfits for men, women, pets and twinning sets.'

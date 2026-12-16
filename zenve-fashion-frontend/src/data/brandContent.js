@@ -1,0 +1,3 @@
+export const brandName = import.meta.env.VITE_BRAND_NAME || 'Zenve'
+
+export const appDownloadUrl = import.meta.env.VITE_APP_DOWNLOAD_URL || '#'

@@ -1,6 +1,11 @@
 import mockProducts from './mockProducts'
 import { getFinalPrice } from '../../utils/priceUtils'
 
+const humanSizes = ['S', 'M', 'L', 'XL', 'XXL']
+const dogSizes = ['XS', 'S', 'M', 'L']
+const kittenSizes = ['XS', 'S', 'M']
+const petCuts = ['male', 'female']
+
 const wait = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds))
 
@@ -18,11 +23,45 @@ const sortProducts = (products, sort) => {
   return sortedProducts
 }
 
+const getDetailImage = (productId, number) =>
+  `https://picsum.photos/seed/product-${productId}-${number}/600/750`
+
+const buildProductDetail = (product) => {
+  const isHumanOnly = product.audience === 'men' || product.audience === 'women'
+  const isPetOnly = product.audience === 'pets'
+
+  return {
+    ...product,
+    images: [
+      product.image,
+      getDetailImage(product.id, 2),
+      getDetailImage(product.id, 3),
+      getDetailImage(product.id, 4),
+    ],
+    description:
+      'A carefully finished piece made in limited runs. Soft on skin, easy to layer and made to last through the season.',
+    humanSizes: isPetOnly ? [] : humanSizes,
+    petSizes: isHumanOnly
+      ? []
+      : product.petType === 'kitten'
+        ? kittenSizes
+        : dogSizes,
+    petCuts: isHumanOnly ? [] : petCuts,
+    highlights: [
+      'Hand-finished in limited runs',
+      'Skin-friendly, tested fabrics',
+      'Machine washable on a gentle cycle',
+    ],
+  }
+}
+
 export const getMockProducts = async ({
   page,
   size,
   category,
   audience,
+  twinFor,
+  petType,
   sort,
 }) => {
   await wait(400)
@@ -30,7 +69,10 @@ export const getMockProducts = async ({
   const filteredProducts = mockProducts.filter((product) => {
     const matchesCategory = category === 'all' || product.category === category
     const matchesAudience = audience === 'all' || product.audience === audience
-    return matchesCategory && matchesAudience
+    const matchesTwinFor = twinFor === 'all' || product.twinFor === twinFor
+    const matchesPetType = petType === 'all' || product.petType === petType
+
+    return matchesCategory && matchesAudience && matchesTwinFor && matchesPetType
   })
 
   const sortedProducts = sortProducts(filteredProducts, sort)
@@ -42,4 +84,12 @@ export const getMockProducts = async ({
     totalPages: Math.ceil(sortedProducts.length / size),
     page,
   }
+}
+
+export const getMockProductById = async (productId) => {
+  await wait(300)
+
+  const product = mockProducts.find((item) => item.id === Number(productId))
+
+  return product ? buildProductDetail(product) : null
 }

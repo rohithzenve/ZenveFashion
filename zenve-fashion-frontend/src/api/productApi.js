@@ -4,7 +4,7 @@ import {
   DEFAULT_PRODUCT_QUERY,
   buildProductQuery,
 } from './contracts/productContract'
-import { getMockProducts } from './mock/mockProductApi'
+import { getMockProductById, getMockProducts } from './mock/mockProductApi'
 
 const shouldUseMockData = import.meta.env.VITE_USE_MOCK !== 'false'
 
@@ -20,4 +20,18 @@ export const fetchProducts = async (query = {}) => {
   })
 
   return response.data
+}
+
+export const fetchProductById = async (productId) => {
+  if (shouldUseMockData) {
+    return getMockProductById(productId)
+  }
+
+  try {
+    const response = await httpClient.get(PRODUCT_ENDPOINTS.detail(productId))
+    return response.data
+  } catch (error) {
+    if (error.response?.status === 404) return null
+    throw error
+  }
 }

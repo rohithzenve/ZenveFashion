@@ -3,28 +3,40 @@ import CategoryTabs from './CategoryTabs'
 import SortDropdown from './SortDropdown'
 
 function FilterBar({
-  selectedAudience,
+  audienceChips,
+  selectedFilters,
   selectedCategory,
   selectedSort,
-  onAudienceChange,
+  onAudienceSelect,
   onCategoryChange,
   onSortChange,
 }) {
   return (
     <div className="space-y-5">
-      <AudienceTabs
-        selectedAudience={selectedAudience}
-        onAudienceChange={onAudienceChange}
-      />
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="mb-2 text-xs text-muted">Shop for</p>
+          <AudienceTabs
+            options={audienceChips}
+            selectedFilters={selectedFilters}
+            onSelect={onAudienceSelect}
+          />
+        </div>
 
-      <div className="flex flex-col gap-4 border-y border-white/10 py-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <p className="mb-2 text-xs text-muted">Sort by</p>
+          <SortDropdown
+            selectedSort={selectedSort}
+            onSortChange={onSortChange}
+          />
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-2 text-xs text-muted">Category</p>
         <CategoryTabs
           selectedCategory={selectedCategory}
           onCategoryChange={onCategoryChange}
-        />
-        <SortDropdown
-          selectedSort={selectedSort}
-          onSortChange={onSortChange}
         />
       </div>
     </div>

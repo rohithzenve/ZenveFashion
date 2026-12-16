@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react'
 import { fetchProducts } from '../api/productApi'
 
-function useProducts({ page, size, category, audience, sort }) {
+function useProducts({
+  page,
+  size,
+  category,
+  audience,
+  sort,
+  twinFor = 'all',
+  petType = 'all',
+}) {
   const [products, setProducts] = useState([])
   const [totalPages, setTotalPages] = useState(0)
   const [totalItems, setTotalItems] = useState(0)
@@ -14,7 +22,7 @@ function useProducts({ page, size, category, audience, sort }) {
     setIsLoading(true)
     setErrorMessage('')
 
-    fetchProducts({ page, size, category, audience, sort })
+    fetchProducts({ page, size, category, audience, sort, twinFor, petType })
       .then((data) => {
         if (isCancelled) return
         setProducts(data.items)
@@ -33,7 +41,7 @@ function useProducts({ page, size, category, audience, sort }) {
     return () => {
       isCancelled = true
     }
-  }, [page, size, category, audience, sort])
+  }, [page, size, category, audience, sort, twinFor, petType])
 
   return { products, totalPages, totalItems, isLoading, errorMessage }
 }
