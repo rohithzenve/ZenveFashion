@@ -45,7 +45,7 @@ export const footerContent = {
     },
   ],
   address: 'Jayanagar, Bengaluru, Karnataka',
-  email: 'care@example.com',
+  email: 'zenve@fashion.com',
 }
 
 export const appContent = {

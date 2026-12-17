@@ -1,6 +1,12 @@
 import FilterChip from '../filters/FilterChip'
 
-function OptionSelector({ label, options, selectedValue, onChange }) {
+function OptionSelector({
+  label,
+  options,
+  selectedValue,
+  onChange,
+  errorMessage,
+}) {
   if (options.length === 0) {
     return null
   }
@@ -18,6 +24,9 @@ function OptionSelector({ label, options, selectedValue, onChange }) {
           />
         ))}
       </div>
+      {errorMessage && (
+        <p className="mt-1.5 text-xs text-red-600">{errorMessage}</p>
+      )}
     </div>
   )
 }

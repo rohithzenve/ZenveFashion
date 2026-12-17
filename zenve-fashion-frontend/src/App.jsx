@@ -4,6 +4,9 @@ import HomePage from './pages/HomePage'
 import ShopPage from './pages/ShopPage'
 import ProductDetailPage from './pages/ProductDetailPage'
 import CartPage from './pages/CartPage'
+import CheckoutAddressPage from './pages/CheckoutAddressPage'
+import CheckoutPaymentPage from './pages/CheckoutPaymentPage'
+import OrderSuccessPage from './pages/OrderSuccessPage'
 import SearchPage from './pages/SearchPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 
@@ -15,6 +18,9 @@ function App() {
         <Route path="/shop" element={<ShopPage />} />
         <Route path="/product/:productId" element={<ProductDetailPage />} />
         <Route path="/bag" element={<CartPage />} />
+        <Route path="/checkout/address" element={<CheckoutAddressPage />} />
+        <Route path="/checkout/payment" element={<CheckoutPaymentPage />} />
+        <Route path="/order-success" element={<OrderSuccessPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/journal" element={<ComingSoonPage title="Journal" />} />
         <Route path="/about" element={<ComingSoonPage title="About" />} />

@@ -1,19 +1,12 @@
 import { Link } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { formatPrice, getFinalPrice } from '../../utils/priceUtils'
+import { getItemOptionLabels } from '../../utils/cartUtils'
 import QuantityStepper from '../common/QuantityStepper'
-
-const getOptionLabels = (item) =>
-  [
-    item.size && `Size ${item.size}`,
-    item.petSize && `Pet size ${item.petSize}`,
-    item.petCut &&
-      `${item.petCut === 'male' ? 'Male' : 'Female'} ${item.petType} cut`,
-  ].filter(Boolean)
 
 function CartItemRow({ item, onQuantityChange, onRemove }) {
   const hasDiscount = item.discountPercent > 0
-  const optionLabels = getOptionLabels(item)
+  const optionLabels = getItemOptionLabels(item)
 
   return (
     <li className="flex gap-4 border-b border-line py-6 first:pt-0 sm:gap-6">
@@ -64,11 +57,11 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
         <div className="mt-auto flex items-center justify-between gap-4 pt-4">
           <QuantityStepper
             value={item.quantity}
-            onChange={(quantity) => onQuantityChange(item.id, quantity)}
+            onChange={(quantity) => onQuantityChange(item.lineId, quantity)}
           />
           <button
             type="button"
-            onClick={() => onRemove(item.id)}
+            onClick={() => onRemove(item.lineId)}
             className="flex items-center gap-1.5 text-sm text-muted transition hover:text-red-600"
           >
             <Trash2 size={16} />
