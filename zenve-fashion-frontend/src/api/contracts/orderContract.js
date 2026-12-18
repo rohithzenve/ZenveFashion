@@ -1,8 +1,25 @@
 export const ORDER_ENDPOINTS = {
   create: '/orders',
+  list: '/orders',
+  detail: (orderId) => `/orders/${orderId}`,
+  cancel: (orderId) => `/orders/${orderId}/cancel`,
+  address: (orderId) => `/orders/${orderId}/address`,
+  returns: (orderId) => `/orders/${orderId}/returns`,
 }
 
+export const PRODUCT_REVIEW_ENDPOINT = (productId) =>
+  `/products/${productId}/reviews`
+
 export const PAYMENT_METHOD_VALUES = ['upi', 'card', 'cod']
+
+export const ORDER_STATUS_VALUES = [
+  'placed',
+  'packed',
+  'shipped',
+  'out_for_delivery',
+  'delivered',
+  'cancelled',
+]
 
 export const buildOrderPayload = ({
   items,
@@ -30,41 +47,3 @@ export const buildOrderPayload = ({
   promoCode: promoCode || null,
   paymentMethod,
 })
-
-export const sampleOrderResponse = {
-  orderId: 'ORD1001',
-  status: 'placed',
-  placedAt: '2026-12-17T10:30:00.000Z',
-  paymentMethod: 'cod',
-  address: {
-    fullName: 'Sample Name',
-    phone: '9876543210',
-    pincode: '560041',
-    addressLine: '12, Sample Street, Jayanagar',
-    city: 'Bengaluru',
-    state: 'Karnataka',
-    type: 'home',
-  },
-  items: [
-    {
-      productId: 2,
-      name: 'Twin Ivory Kurta Duo',
-      image: 'https://example.com/images/product-2.jpg',
-      quantity: 1,
-      size: 'L',
-      petSize: 'S',
-      petType: 'dog',
-      petCut: 'female',
-      unitPrice: 14039,
-    },
-  ],
-  summary: {
-    itemCount: 1,
-    mrpTotal: 17999,
-    discount: 3960,
-    promoCode: '',
-    promoDiscount: 0,
-    deliveryFee: 0,
-    total: 14039,
-  },
-}

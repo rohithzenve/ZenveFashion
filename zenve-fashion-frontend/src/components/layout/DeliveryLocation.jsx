@@ -18,12 +18,12 @@ function DeliveryLocation() {
       >
         <MapPin size={20} className="shrink-0 text-gold-400" />
         <span className="max-w-[170px] leading-tight">
-          <span className="block truncate text-[11px] text-muted">
+          <span className="block truncate text-[11px] text-[#9db3a5]">
             {selectedAddress
               ? `Deliver to ${selectedAddress.fullName}`
               : 'Deliver to'}
           </span>
-          <span className="block truncate text-sm font-medium text-forest-900">
+          <span className="block truncate text-sm font-medium text-white">
             {selectedAddress
               ? `${selectedAddress.city} ${selectedAddress.pincode}`
               : 'Add address'}

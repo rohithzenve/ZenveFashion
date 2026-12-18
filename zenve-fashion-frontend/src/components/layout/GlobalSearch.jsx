@@ -23,12 +23,12 @@ function GlobalSearch() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Search for men, women, pets and twinning sets"
-        className="w-full rounded-l-sm border border-r-0 border-line bg-ivory px-4 py-2.5 text-sm outline-none transition focus:border-forest-900 focus:bg-white focus:ring-[3px] focus:ring-gold-400/40"
+        className="w-full rounded-l-sm bg-white px-4 py-2.5 text-sm text-forest-950 outline-none transition focus:ring-[3px] focus:ring-gold-400/60"
       />
       <button
         type="submit"
         aria-label="Search"
-        className="flex w-12 shrink-0 items-center justify-center rounded-r-sm bg-forest-900 text-gold-400 transition hover:bg-forest-800"
+        className="flex w-12 shrink-0 items-center justify-center rounded-r-sm bg-gold-400 text-forest-950 transition hover:bg-gold-300"
       >
         <Search size={18} />
       </button>
