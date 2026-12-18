@@ -32,7 +32,7 @@ public class InventoryTransaction {
     @JoinColumn(name = "inventory_id", nullable = false)
     private Inventory inventory;
 
-    @Column(name = "order_number", nullable = false, length = 50)
+    @Column(name = "order_number", length = 50)
     private String orderNumber;
 
     @Column(name = "transaction_type", nullable = false, length = 30)

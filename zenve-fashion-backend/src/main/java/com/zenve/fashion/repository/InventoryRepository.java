@@ -15,4 +15,11 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Inventory> findWithLockByProductIdAndSizeAndColor(String productId, String size, String color);
+
+	Optional<Inventory> findByVariantId(Long variantId);
+
+	default int availableQuantity(Long variantId) {
+		return findByVariantId(variantId).map(Inventory::getAvailableQuantity).orElse(0);
+
+	}
 }

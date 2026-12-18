@@ -61,6 +61,10 @@ public class Inventory {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+    
+    private Integer reorderLevel;
+    
+    private Long variantId;
 
     @OneToMany(
         mappedBy = "inventory",

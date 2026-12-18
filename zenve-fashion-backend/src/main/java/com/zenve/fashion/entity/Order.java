@@ -4,9 +4,13 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.hibernate.annotations.UpdateTimestamp;
+
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.zenve.fashion.enums.OrderStatus;
 import com.zenve.fashion.enums.PaymentStatus;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -71,7 +75,8 @@ public class Order {
 	private Boolean stockFulfilled = false;
 	@Column(name = "created_at", insertable = false, updatable = false)
 	private LocalDateTime createdAt;
-	@Column(name = "updated_at", insertable = false, updatable = false)
+	@UpdateTimestamp
+	@Column(name = "updated_at")
 	private LocalDateTime updatedAt;
 	@OneToMany(mappedBy = "order",
 	           cascade = CascadeType.ALL,
