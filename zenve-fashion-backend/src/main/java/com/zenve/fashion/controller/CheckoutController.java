@@ -1,9 +1,11 @@
+
 package com.zenve.fashion.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import com.zenve.fashion.dto.CheckoutRequest;
@@ -18,23 +20,27 @@ public class CheckoutController {
 
     private final CheckoutService checkoutService;
 
-    // 1. Preview checkout details
     @PostMapping("/preview")
     public ResponseEntity<CheckoutResponse> previewCheckout(
-            @Valid @RequestBody CheckoutRequest request) {
+            @Valid @RequestBody CheckoutRequest request,
+            Authentication authentication) {
+
+        Long userId = Long.valueOf(authentication.getName());
 
         CheckoutResponse response =
-                checkoutService.checkout(request);
+                checkoutService.checkout(userId, request);
 
         return ResponseEntity.ok(response);
     }
 
-    // 2. Place order
     @PostMapping("/place-order")
     public ResponseEntity<?> placeOrder(
-            @Valid @RequestBody CheckoutRequest request) {
+            @Valid @RequestBody CheckoutRequest request,
+            Authentication authentication) {
 
-        var order = checkoutService.placeOrder(request);
+        Long userId = Long.valueOf(authentication.getName());
+
+        var order = checkoutService.placeOrder(userId, request);
 
         return ResponseEntity.ok(order);
     }

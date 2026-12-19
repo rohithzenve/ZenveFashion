@@ -3,8 +3,10 @@ package com.zenve.fashion.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.zenve.fashion.dto.CheckoutRequest;
 import com.zenve.fashion.dto.CheckoutResponse;
 import com.zenve.fashion.dto.CreateOrderRequest;
@@ -17,122 +19,163 @@ import com.zenve.fashion.exceptions.InvalidRequestException;
 import com.zenve.fashion.repository.InventoryRepository;
 import com.zenve.fashion.repository.ProductColorRepository;
 import com.zenve.fashion.repository.ProductVariantRepository;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class CheckoutService {
 
-	private static final BigDecimal DELIVERY_CHARGE = BigDecimal.valueOf(150);
+    private static final BigDecimal DELIVERY_CHARGE =
+            BigDecimal.valueOf(150);
 
-	private static final BigDecimal FREE_DELIVERY_FROM = BigDecimal.valueOf(3000);
+    private static final BigDecimal FREE_DELIVERY_FROM =
+            BigDecimal.valueOf(3000);
 
-	private final CartService cartService;
-	private final AddressService addressService;
-	private final CouponService couponService;
-	private final InventoryRepository inventoryRepository;
-	private final OrderService orderService;
-	private final ProductVariantRepository productVariantRepository;
-	private final ProductColorRepository productColorRepository;
+    private final CartService cartService;
+    private final AddressService addressService;
+    private final CouponService couponService;
+    private final InventoryRepository inventoryRepository;
+    private final OrderService orderService;
+    private final ProductVariantRepository productVariantRepository;
+    private final ProductColorRepository productColorRepository;
 
-	@Transactional(readOnly = true)
-	public CheckoutResponse checkout(CheckoutRequest request) {
+    @Transactional(readOnly = true)
+    public CheckoutResponse checkout(Long userId, CheckoutRequest request) {
 
-		if (request == null) {
-			throw new InvalidRequestException("Checkout request is required");
-		}
+        if (userId == null || request == null
+                || request.getAddressId() == null) {
+            throw new InvalidRequestException(
+                    "Address ID is required");
+        }
 
-		if (request.getCustomerId() == null || request.getAddressId() == null) {
-			throw new InvalidRequestException("Customer ID and Address ID are required");
-		}
+        var address = addressService.getAddress(
+                userId, request.getAddressId());
 
-		Long userId = request.getCustomerId();
+        var cartResponse = cartService.getCart(userId);
 
-		var address = addressService.getAddress(userId, request.getAddressId());
+        if (cartResponse == null
+                || cartResponse.items() == null
+                || cartResponse.items().isEmpty()) {
+            throw new InvalidRequestException("Cart is empty");
+        }
 
-		var cartResponse = cartService.getCart(userId);
+        BigDecimal subtotal = cartResponse.summary().subtotal();
 
-		if (cartResponse == null || cartResponse.items() == null || cartResponse.items().isEmpty()) {
+        if (subtotal == null
+                || subtotal.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidRequestException(
+                    "Invalid cart subtotal");
+        }
 
-			throw new InvalidRequestException("Cart is empty");
-		}
+        for (var item : cartResponse.items()) {
 
-		BigDecimal subtotal = cartResponse.summary().subtotal();
+            int available =
+                    inventoryRepository.availableQuantity(
+                            item.variantId());
 
-		if (subtotal == null || subtotal.compareTo(BigDecimal.ZERO) <= 0) {
+            if (available < item.quantity()) {
+                throw new InvalidRequestException(
+                        "Insufficient stock for product: "
+                                + item.title());
+            }
+        }
 
-			throw new InvalidRequestException("Invalid cart subtotal");
-		}
+        BigDecimal shipping =
+                subtotal.compareTo(FREE_DELIVERY_FROM) >= 0
+                        ? BigDecimal.ZERO
+                        : DELIVERY_CHARGE;
 
-		for (var item : cartResponse.items()) {
+        String couponCode = request.getCouponCode();
 
-			int available = inventoryRepository.availableQuantity(item.variantId());
+        if (couponCode == null || couponCode.isBlank()) {
+            couponCode = cartResponse.summary().couponCode();
+        }
 
-			if (available < item.quantity()) {
+        BigDecimal discount = BigDecimal.ZERO;
 
-				throw new InvalidRequestException("Insufficient stock for product: " + item.title());
-			}
-		}
+        if (couponCode != null && !couponCode.isBlank()) {
 
-		BigDecimal shipping = subtotal.compareTo(FREE_DELIVERY_FROM) >= 0 ? BigDecimal.ZERO : DELIVERY_CHARGE;
+            Coupon coupon = couponService.findByCode(couponCode);
 
-		String couponCode = request.getCouponCode();
+            var problem =
+                    couponService.findProblem(
+                            coupon, userId, subtotal);
 
-		if (couponCode == null || couponCode.isBlank()) {
-			couponCode = cartResponse.summary().couponCode();
-		}
+            if (problem.isPresent()) {
+                throw new InvalidRequestException(problem.get());
+            }
 
-		BigDecimal discount = BigDecimal.ZERO;
+            discount =
+                    couponService.calculateDiscount(
+                            coupon, subtotal);
+        }
 
-		if (couponCode != null && !couponCode.isBlank()) {
+        BigDecimal finalAmount =
+                subtotal.add(shipping).subtract(discount);
 
-			Coupon coupon = couponService.findByCode(couponCode);
+        if (finalAmount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new InvalidRequestException(
+                    "Invalid payable amount");
+        }
 
-			var problem = couponService.findProblem(coupon, userId, subtotal);
+        return new CheckoutResponse(
+                subtotal, shipping, discount,
+                finalAmount, address);
+    }
 
-			if (problem.isPresent()) {
-				throw new InvalidRequestException(problem.get());
-			}
+    @Transactional
+    public Order placeOrder(Long userId, CheckoutRequest request) {
 
-			discount = couponService.calculateDiscount(coupon, subtotal);
-		}
+        CheckoutResponse checkoutResponse =
+                checkout(userId, request);
 
-		BigDecimal finalAmount = subtotal.add(shipping).subtract(discount);
+        var address = addressService.getAddress(
+                userId, request.getAddressId());
 
-		if (finalAmount.compareTo(BigDecimal.ZERO) < 0) {
-			throw new InvalidRequestException("Invalid payable amount");
-		}
+        var user = address.getUser();
 
-		return new CheckoutResponse(subtotal, shipping, discount, finalAmount, address);
-	}
+        var cartResponse = cartService.getCart(userId);
 
-	@Transactional
-	public Order placeOrder(CheckoutRequest request) {
+        List<OrderItemRequest> orderItems =
+                cartResponse.items().stream().map(item -> {
 
-		CheckoutResponse checkoutResponse = checkout(request);
+                    ProductVariant variant =
+                            productVariantRepository
+                                    .findById(item.variantId())
+                                    .orElseThrow(() ->
+                                            new InvalidRequestException(
+                                                    "Product variant not found"));
 
-		Long userId = request.getCustomerId();
-		var address = addressService.getAddress(userId, request.getAddressId());
-		var user = address.getUser();
-		var cartResponse = cartService.getCart(userId);
+                    ProductColor color =
+                            productColorRepository
+                                    .findById(variant.getColorId())
+                                    .orElseThrow(() ->
+                                            new InvalidRequestException(
+                                                    "Product color not found"));
 
-		List<OrderItemRequest> orderItems = cartResponse.items().stream().map(item -> {
+                    return new OrderItemRequest(
+                            item.productId(),
+                            item.size(),
+                            color.getColorName(),
+                            item.quantity());
+                }).toList();
 
-			ProductVariant variant = productVariantRepository.findById(item.variantId())
-					.orElseThrow(() -> new InvalidRequestException("Product variant not found"));
+        CreateOrderRequest orderRequest =
+                new CreateOrderRequest(
+                        address.getFullName(),
+                        user.getEmail(),
+                        address.getPhone(),
+                        address.getAddressLine1(),
+                        address.getAddressLine2(),
+                        address.getCity(),
+                        address.getState(),
+                        address.getPincode(),
+                        "India",
+                        checkoutResponse.getShippingCharge(),
+                        checkoutResponse.getDiscount(),
+                        orderItems);
 
-			ProductColor color = productColorRepository.findById(variant.getColorId())
-					.orElseThrow(() -> new InvalidRequestException("Product color not found"));
-
-			return new OrderItemRequest(item.productId(), item.size(), color.getColorName(), item.quantity());
-		}).toList();
-
-		CreateOrderRequest orderRequest = new CreateOrderRequest(address.getFullName(), user.getEmail(),
-				address.getPhone(), address.getAddressLine1(), address.getAddressLine2(), address.getCity(),
-				address.getState(), address.getPincode(), "India", checkoutResponse.getShippingCharge(),
-				checkoutResponse.getDiscount(), orderItems);
-
-		return orderService.create(orderRequest);
-	}
-
+        return orderService.create(orderRequest);
+    }
 }
