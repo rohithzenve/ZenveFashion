@@ -1,9 +1,9 @@
 package com.zenve.fashion.service;
 
-import com.zenve.fashion.dto.BannerResponse;
-import com.zenve.fashion.dto.CollectionResponse;
-import com.zenve.fashion.dto.HomepageResponse;
-import com.zenve.fashion.dto.HomepageSectionResponse;
+import com.zenve.fashion.dto.HomepageDtos.BannerResponse;
+import com.zenve.fashion.dto.HomepageDtos.CollectionResponse;
+import com.zenve.fashion.dto.HomepageDtos.HomepageResponse;
+import com.zenve.fashion.dto.HomepageDtos.HomepageSectionResponse;
 import com.zenve.fashion.dto.ProductFilter;
 import com.zenve.fashion.dto.ProductSummaryResponse;
 import com.zenve.fashion.entity.Product;
@@ -90,7 +90,7 @@ public class HomepageService {
             return List.of();
         }
         return productService
-                .getProducts(new ProductFilter(null, null, null, null, null, null, true, sortBy, 1, size))
+                .getProducts(ProductFilter.firstPage(sortBy, size))
                 .items();
     }
 

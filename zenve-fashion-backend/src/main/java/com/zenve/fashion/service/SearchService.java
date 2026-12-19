@@ -1,6 +1,7 @@
 package com.zenve.fashion.service;
 
 import com.zenve.fashion.dto.PagedResponse;
+import com.zenve.fashion.dto.ProductFilter;
 import com.zenve.fashion.dto.ProductSummaryResponse;
 import com.zenve.fashion.dto.SearchResponse;
 import com.zenve.fashion.dto.SuggestionResponse;
@@ -39,12 +40,12 @@ public class SearchService {
 
     private final ProductService productService;
 
-    public SearchResponse search(String keyword, String category, int page, int size) {
+    public SearchResponse search(String keyword, ProductFilter filter) {
         String cleanKeyword = validate(keyword);
-        List<Product> matches = findMatches(cleanKeyword, category, false);
+        List<Product> matches = findMatches(cleanKeyword, filter, false);
         PageRequest pageRequest = PageRequest.of(
-                Math.max(page, 1) - 1,
-                Math.min(Math.max(size, 1), MAX_PAGE_SIZE));
+                filter.page() - 1,
+                Math.min(filter.size(), MAX_PAGE_SIZE));
 
         List<ProductSummaryResponse> content = matches.stream()
                 .skip(pageRequest.getOffset())
@@ -68,16 +69,16 @@ public class SearchService {
         if (cleanKeyword.length() < MIN_SUGGESTION_LENGTH) {
             return List.of();
         }
-        return findMatches(cleanKeyword, null, true).stream()
+        return findMatches(cleanKeyword, ProductFilter.firstPage("featured", MAX_PAGE_SIZE), true).stream()
                 .limit(Math.min(Math.max(limit, 1), MAX_SUGGESTIONS))
                 .map(SuggestionResponse::from)
                 .toList();
     }
 
-    private List<Product> findMatches(String keyword, String category, boolean allowPrefix) {
+    private List<Product> findMatches(String keyword, ProductFilter filter, boolean allowPrefix) {
         Set<String> queryWords = FuzzyMatcher.queryWords(keyword);
 
-        return productService.getAvailableProducts(category).stream()
+        return productService.getAvailableProducts(filter).stream()
                 .map(product -> new Match(
                         product,
                         FuzzyMatcher.score(queryWords, FuzzyMatcher.productWords(searchableText(product)),

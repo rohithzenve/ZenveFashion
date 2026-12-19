@@ -1,7 +1,7 @@
 package com.zenve.fashion.controller;
 
-import com.zenve.fashion.dto.BannerResponse;
-import com.zenve.fashion.dto.HomepageResponse;
+import com.zenve.fashion.dto.HomepageDtos.BannerResponse;
+import com.zenve.fashion.dto.HomepageDtos.HomepageResponse;
 import com.zenve.fashion.dto.ProductSummaryResponse;
 import com.zenve.fashion.service.HomepageService;
 import lombok.RequiredArgsConstructor;

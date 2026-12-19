@@ -1,10 +1,12 @@
 package com.zenve.fashion.controller;
 
+import com.zenve.fashion.dto.ProductFilter;
 import com.zenve.fashion.dto.SearchResponse;
 import com.zenve.fashion.dto.SuggestionResponse;
 import com.zenve.fashion.service.SearchService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,10 +23,8 @@ public class SearchController {
     @GetMapping("/search")
     public SearchResponse search(
             @RequestParam String keyword,
-            @RequestParam(required = false) String category,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "12") int size) {
-        return searchService.search(keyword, category, page, size);
+            @ModelAttribute ProductFilter filter) {
+        return searchService.search(keyword, filter);
     }
 
     @GetMapping("/suggestions")

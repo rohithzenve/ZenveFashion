@@ -1,10 +1,10 @@
 package com.zenve.fashion.service;
 
-import com.zenve.fashion.dto.AddCartItemRequest;
-import com.zenve.fashion.dto.CartItemResponse;
-import com.zenve.fashion.dto.CartResponse;
-import com.zenve.fashion.dto.CartSummaryResponse;
-import com.zenve.fashion.dto.CouponValidationResponse;
+import com.zenve.fashion.dto.CartDtos.AddCartItemRequest;
+import com.zenve.fashion.dto.CartDtos.CartItemResponse;
+import com.zenve.fashion.dto.CartDtos.CartResponse;
+import com.zenve.fashion.dto.CartDtos.CartSummaryResponse;
+import com.zenve.fashion.dto.CouponDtos.CouponValidationResponse;
 import com.zenve.fashion.entity.Cart;
 import com.zenve.fashion.entity.CartItem;
 import com.zenve.fashion.entity.Coupon;

@@ -1,9 +1,9 @@
 package com.zenve.fashion.controller;
 
-import com.zenve.fashion.dto.CartResponse;
-import com.zenve.fashion.dto.CouponCodeRequest;
-import com.zenve.fashion.dto.CouponValidationResponse;
-import com.zenve.fashion.dto.CreateCouponRequest;
+import com.zenve.fashion.dto.CartDtos.CartResponse;
+import com.zenve.fashion.dto.CouponDtos.CouponCodeRequest;
+import com.zenve.fashion.dto.CouponDtos.CouponValidationResponse;
+import com.zenve.fashion.dto.CouponDtos.CreateCouponRequest;
 import com.zenve.fashion.entity.Coupon;
 import com.zenve.fashion.service.CartService;
 import com.zenve.fashion.service.CouponService;

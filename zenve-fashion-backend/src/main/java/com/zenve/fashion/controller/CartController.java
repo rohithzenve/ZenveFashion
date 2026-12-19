@@ -1,9 +1,9 @@
 package com.zenve.fashion.controller;
 
-import com.zenve.fashion.dto.AddCartItemRequest;
-import com.zenve.fashion.dto.CartResponse;
-import com.zenve.fashion.dto.CartSummaryResponse;
-import com.zenve.fashion.dto.UpdateCartItemRequest;
+import com.zenve.fashion.dto.CartDtos.AddCartItemRequest;
+import com.zenve.fashion.dto.CartDtos.CartResponse;
+import com.zenve.fashion.dto.CartDtos.CartSummaryResponse;
+import com.zenve.fashion.dto.CartDtos.UpdateCartItemRequest;
 import com.zenve.fashion.service.CartService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

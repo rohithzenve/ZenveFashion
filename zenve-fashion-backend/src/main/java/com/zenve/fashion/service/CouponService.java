@@ -1,6 +1,6 @@
 package com.zenve.fashion.service;
 
-import com.zenve.fashion.dto.CreateCouponRequest;
+import com.zenve.fashion.dto.CouponDtos.CreateCouponRequest;
 import com.zenve.fashion.entity.Coupon;
 import com.zenve.fashion.exceptions.InvalidRequestException;
 import com.zenve.fashion.repository.CouponRepository;

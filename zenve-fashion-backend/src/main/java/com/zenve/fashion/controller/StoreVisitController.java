@@ -1,10 +1,10 @@
 package com.zenve.fashion.controller;
 
-import com.zenve.fashion.dto.BookingResponse;
-import com.zenve.fashion.dto.CreateBookingRequest;
-import com.zenve.fashion.dto.SlotResponse;
-import com.zenve.fashion.dto.StoreResponse;
-import com.zenve.fashion.dto.UpdateBookingRequest;
+import com.zenve.fashion.dto.StoreVisitDtos.BookingResponse;
+import com.zenve.fashion.dto.StoreVisitDtos.CreateBookingRequest;
+import com.zenve.fashion.dto.StoreVisitDtos.SlotResponse;
+import com.zenve.fashion.dto.StoreVisitDtos.StoreResponse;
+import com.zenve.fashion.dto.StoreVisitDtos.UpdateBookingRequest;
 import com.zenve.fashion.service.StoreVisitService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
