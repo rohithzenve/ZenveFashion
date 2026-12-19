@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AuthContext } from './authContext'
-
-const userStorageKey = 'authUser'
-const tokenStorageKey = 'authToken'
+import { tokenStorageKey, userStorageKey } from '../utils/authStorage'
 
 const readStoredUser = () => {
   try {
@@ -79,7 +77,7 @@ function AuthProvider({ children }) {
   const value = {
     user,
     token,
-    isAuthenticated: Boolean(user),
+    isAuthenticated: Boolean(user && token),
     setSession,
     logout,
   }

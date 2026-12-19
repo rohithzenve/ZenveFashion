@@ -13,11 +13,19 @@ import {
 
 const shouldUseMockData = import.meta.env.VITE_USE_MOCK !== 'false'
 
-const extractErrorMessage = (error, fallbackMessage) =>
-  error?.response?.data?.message ||
-  error?.response?.data?.error ||
-  error?.message ||
-  fallbackMessage
+const extractErrorMessage = (error, fallbackMessage) => {
+  if (!error?.response) {
+    return 'Unable to reach the server. Please check your connection and try again.'
+  }
+
+  const data = error.response.data
+
+  if (typeof data === 'string' && data.trim()) {
+    return data
+  }
+
+  return data?.message || fallbackMessage
+}
 
 export const registerUser = async (payload) => {
   const body = buildRegisterPayload(payload)

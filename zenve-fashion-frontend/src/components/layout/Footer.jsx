@@ -1,10 +1,17 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import { appDownloadUrl, brandName } from '../../data/brandContent'
 import { appContent, footerContent } from '../../data/navigationContent'
+import { isAuthPath } from '../../utils/authRoutes'
 import { primaryButton } from '../../utils/uiStyles'
 
 function Footer() {
+  const { pathname } = useLocation()
+
+  if (isAuthPath(pathname)) {
+    return null
+  }
+
   const currentYear = new Date().getFullYear()
 
   return (
@@ -44,18 +51,9 @@ function Footer() {
 
       <div className="mx-auto grid max-w-[1280px] gap-10 px-6 py-16 md:grid-cols-4 md:px-14">
         <div>
-          <Link
-            to="/scroll-to-top"
-            className="inline-flex items-center gap-3 font-display text-3xl font-semibold text-white"
-          >
-            <img
-              src="/images/logo.png"
-              alt={brandName}
-              className="h-18 w-auto object-contain"
-            />
-            <span>{brandName}</span>
-            
-          </Link>
+          <p className="font-display text-3xl font-semibold text-white">
+            {brandName}
+          </p>
           <p className="mt-3 max-w-xs text-sm">{footerContent.about}</p>
         </div>
 

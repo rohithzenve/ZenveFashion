@@ -14,7 +14,7 @@ const defaultUsers = [
     id: 2,
     fullName: 'Admin',
     phone: '9876543210',
-    email: 'admin@zenve.com',
+    email: 'admin@example.com',
     role: 'admin',
   },
 ]
@@ -104,6 +104,7 @@ export const mockRequestLoginOtp = async ({ email }) => {
 
   return {
     message: 'OTP sent successfully',
+    expiresInSeconds: otpExpiryMs / 1000,
     devOtp: otp,
   }
 }

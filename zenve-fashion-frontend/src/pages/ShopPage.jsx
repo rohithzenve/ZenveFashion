@@ -48,7 +48,7 @@ function ShopPage() {
   }
 
   return (
-    <main className="mx-auto max-w-[1280px] px-4 pb-24 pt-10 md:px-14 md:pt-14">
+    <main className="mx-auto max-w-[1280px]  px-4 pb-24 pt-10 md:px-14 md:pt-14">
       {showCarousel && <FeaturedCarousel />}
 
       <header className={`mb-8 animate-fade-in ${showCarousel ? 'mt-8' : ''}`}>
