@@ -1,3 +1,4 @@
+
 package com.zenve.fashion.repository;
 
 import com.zenve.fashion.entity.Product;
@@ -40,7 +41,7 @@ public interface ProductRepository extends JpaRepository<Product, String> {
                       AND (:availableOnly = FALSE OR i.availableQuantity > 0)))
               AND ('*' IN (:colours) OR EXISTS (
                     SELECT c.colorId FROM ProductColor c
-                    WHERE c.productId = p.productId
+                    WHERE c.product.productId = p.productId
                       AND LOWER(c.colorName) IN (:colours)))
               AND (:availableOnly = FALSE OR EXISTS (
                     SELECT v.variantId FROM ProductVariant v, Inventory i
@@ -99,7 +100,7 @@ public interface ProductRepository extends JpaRepository<Product, String> {
     @Query("""
             SELECT c.colorName, c.colorHex, COUNT(DISTINCT p.productId)
             FROM Product p, ProductColor c
-            WHERE c.productId = p.productId
+            WHERE c.product.productId = p.productId
               AND
             """ + SCOPE + " GROUP BY c.colorName, c.colorHex ORDER BY c.colorName")
     List<Object[]> countByColourInScope(
