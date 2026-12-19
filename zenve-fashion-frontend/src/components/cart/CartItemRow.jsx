@@ -1,12 +1,20 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { formatPrice, getFinalPrice } from '../../utils/priceUtils'
 import { getItemOptionLabels } from '../../utils/cartUtils'
+import ConfirmDialog from '../common/ConfirmDialog'
 import QuantityStepper from '../common/QuantityStepper'
 
 function CartItemRow({ item, onQuantityChange, onRemove }) {
+  const [isConfirmingRemove, setIsConfirmingRemove] = useState(false)
   const hasDiscount = item.discountPercent > 0
   const optionLabels = getItemOptionLabels(item)
+
+  const handleConfirmRemove = () => {
+    setIsConfirmingRemove(false)
+    onRemove(item.lineId)
+  }
 
   return (
     <li className="flex gap-4 border-b border-line py-6 first:pt-0 sm:gap-6">
@@ -61,7 +69,7 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
           />
           <button
             type="button"
-            onClick={() => onRemove(item.lineId)}
+            onClick={() => setIsConfirmingRemove(true)}
             className="flex items-center gap-1.5 text-sm text-muted transition hover:text-red-600"
           >
             <Trash2 size={16} />
@@ -69,6 +77,16 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
           </button>
         </div>
       </div>
+
+      {isConfirmingRemove && (
+        <ConfirmDialog
+          title="Remove item"
+          message={`Remove ${item.name} from your bag?`}
+          confirmLabel="Remove"
+          onConfirm={handleConfirmRemove}
+          onCancel={() => setIsConfirmingRemove(false)}
+        />
+      )}
     </li>
   )
 }

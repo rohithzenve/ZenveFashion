@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cormorant Garamond", serif;
-  --font-body: "Jost", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
 
   --color-forest-950: #001a0c;
   --color-forest-900: #072616;
@@ -57,6 +57,13 @@
     font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-variant-numeric: lining-nums;
   }
 }
 

@@ -1,66 +1,21 @@
 import {
-  FaCat,
-  FaDog,
-  FaPaw,
-  FaPerson,
-  FaPersonDress,
-  FaTableCellsLarge,
-  FaUserGroup,
-} from 'react-icons/fa6'
-import {
   audienceOptions,
   defaultShopDescription,
   petTypeOptions,
   twinForDescriptions,
 } from '../data/filterOptions'
 
-const petTypeIcons = {
-  dog: FaDog,
-  kitten: FaCat,
-}
-
-const allChip = {
-  id: 'all',
-  label: 'All',
-  icon: FaTableCellsLarge,
-  params: {},
-}
-const menChip = {
-  id: 'men',
-  label: 'Men',
-  icon: FaPerson,
-  params: { audience: 'men' },
-}
-const womenChip = {
-  id: 'women',
-  label: 'Women',
-  icon: FaPersonDress,
-  params: { audience: 'women' },
-}
-const petsChip = {
-  id: 'pets',
-  label: 'Pets',
-  icon: FaPaw,
-  params: { audience: 'pets' },
-}
-const twinChip = {
-  id: 'twin',
-  label: 'Twinning',
-  icon: FaUserGroup,
-  params: { audience: 'twin' },
-}
+const allChip = { id: 'all', label: 'All', params: {} }
+const menChip = { id: 'men', label: 'Men', params: { audience: 'men' } }
+const womenChip = { id: 'women', label: 'Women', params: { audience: 'women' } }
+const petsChip = { id: 'pets', label: 'Pets', params: { audience: 'pets' } }
+const twinChip = { id: 'twin', label: 'Twinning', params: { audience: 'twin' } }
 
 const petChips = [
-  {
-    id: 'pets-all',
-    label: 'All',
-    icon: FaPaw,
-    params: { audience: 'pets' },
-  },
+  { id: 'pets-all', label: 'All', params: { audience: 'pets' } },
   ...petTypeOptions.map((option) => ({
     id: option.value,
     label: option.label,
-    icon: petTypeIcons[option.value],
     params: { audience: 'pets', petType: option.value },
   })),
 ]
@@ -68,7 +23,6 @@ const petChips = [
 const getTwinChip = (twinFor) => ({
   id: `twin-${twinFor}`,
   label: 'Twinning',
-  icon: FaUserGroup,
   params: { audience: 'twin', twinFor },
 })
 

@@ -1,8 +1,14 @@
 import { useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
+import ConfirmDialog from '../common/ConfirmDialog'
 
 function AddressCard({ address, isSelected, onSelect, onEdit, onDelete }) {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+
+  const handleConfirmDelete = () => {
+    setIsConfirmingDelete(false)
+    onDelete()
+  }
 
   return (
     <li
@@ -43,45 +49,33 @@ function AddressCard({ address, isSelected, onSelect, onEdit, onDelete }) {
       </button>
 
       <div className="mt-3 flex items-center gap-5 pl-7 text-sm">
-        {isConfirmingDelete ? (
-          <>
-            <span className="text-forest-900">Delete this address?</span>
-            <button
-              type="button"
-              onClick={onDelete}
-              className="font-medium text-red-600 hover:underline"
-            >
-              Yes
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsConfirmingDelete(false)}
-              className="text-muted hover:underline"
-            >
-              No
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={onEdit}
-              className="flex items-center gap-1.5 text-forest-900 transition hover:text-forest-800"
-            >
-              <Pencil size={14} />
-              Edit
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsConfirmingDelete(true)}
-              className="flex items-center gap-1.5 text-red-600 transition hover:text-red-700"
-            >
-              <Trash2 size={14} />
-              Delete
-            </button>
-          </>
-        )}
+        <button
+          type="button"
+          onClick={onEdit}
+          className="flex items-center gap-1.5 text-forest-900 transition hover:text-forest-800"
+        >
+          <Pencil size={14} />
+          Edit
+        </button>
+        <button
+          type="button"
+          onClick={() => setIsConfirmingDelete(true)}
+          className="flex items-center gap-1.5 text-red-600 transition hover:text-red-700"
+        >
+          <Trash2 size={14} />
+          Delete
+        </button>
       </div>
+
+      {isConfirmingDelete && (
+        <ConfirmDialog
+          title="Delete address"
+          message={`Are you sure you want to delete the address of ${address.fullName}? This cannot be undone.`}
+          confirmLabel="Delete"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setIsConfirmingDelete(false)}
+        />
+      )}
     </li>
   )
 }

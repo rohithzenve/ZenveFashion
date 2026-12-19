@@ -1,7 +1,13 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
-function Modal({ title, onClose, children }) {
+const sizeClasses = {
+  sm: 'max-w-sm',
+  md: 'max-w-lg',
+}
+
+function Modal({ title, onClose, size = 'md', children }) {
   useEffect(() => {
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -17,8 +23,8 @@ function Modal({ title, onClose, children }) {
     }
   }, [onClose])
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       <button
         type="button"
         aria-label="Close"
@@ -26,7 +32,9 @@ function Modal({ title, onClose, children }) {
         className="absolute inset-0 animate-fade-in cursor-default bg-forest-950/60"
       />
 
-      <div className="relative max-h-[90vh] w-full max-w-lg animate-fade-up overflow-y-auto bg-white shadow-2xl">
+      <div
+        className={`relative max-h-[90vh] w-full animate-fade-up overflow-y-auto bg-white shadow-2xl ${sizeClasses[size]}`}
+      >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="font-display text-2xl font-semibold text-forest-900">
             {title}
@@ -42,7 +50,8 @@ function Modal({ title, onClose, children }) {
         </div>
         <div className="p-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Check, MapPin, Star, Truck } from 'lucide-react'
 import useCart from '../../hooks/useCart'
 import useAddresses from '../../hooks/useAddresses'
+import { fetchProductReviews } from '../../api/reviewApi'
 import { getDeliveryEstimate } from '../../utils/deliveryUtils'
 import { formatPrice, getFinalPrice } from '../../utils/priceUtils'
 import { outlineDarkButton, primaryButton } from '../../utils/uiStyles'
@@ -22,13 +23,19 @@ function ProductInfo({ product }) {
   const { selectedAddress } = useAddresses()
   const [humanSize, setHumanSize] = useState('')
   const [petSize, setPetSize] = useState('')
+  const [petCut, setPetCut] = useState('')
   const [quantity, setQuantity] = useState(1)
   const [errors, setErrors] = useState({})
   const [isAdded, setIsAdded] = useState(false)
   const [isAddressDrawerOpen, setIsAddressDrawerOpen] = useState(false)
+  const [reviewData] = useState(() => fetchProductReviews(product))
 
   const hasDiscount = product.discountPercent > 0
   const deliveryEstimate = getDeliveryEstimate(selectedAddress?.pincode)
+  const petCutOptions = product.petCuts.map((cut) => ({
+    value: cut,
+    label: `${cut === 'male' ? 'Male' : 'Female'} ${product.petType}`,
+  }))
 
   const selectOption = (setter, errorKey) => (value) => {
     setter(value)
@@ -50,13 +57,16 @@ function ProductInfo({ product }) {
     if (product.petSizes.length > 0 && !petSize) {
       nextErrors.petSize = 'Select a pet size'
     }
+    if (product.petCuts.length > 0 && !petCut) {
+      nextErrors.petCut = 'Select a pet cut'
+    }
 
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
   }
 
   const buildCartItem = () => ({
-    lineId: [product.id, humanSize, petSize].join('-'),
+    lineId: [product.id, humanSize, petSize, petCut].join('-'),
     productId: product.id,
     name: product.name,
     brand: product.brand,
@@ -67,7 +77,7 @@ function ProductInfo({ product }) {
     size: humanSize,
     petSize,
     petType: product.petType || '',
-    petCut: '',
+    petCut,
   })
 
   const handleAddToBag = () => {
@@ -94,13 +104,19 @@ function ProductInfo({ product }) {
         {product.name}
       </h1>
 
-      <div className="mt-3 flex items-center gap-3">
-        <span className="inline-flex items-center gap-1 rounded-sm bg-emerald-700 px-2 py-0.5 text-xs font-semibold text-white">
-          {product.rating}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <a
+          href="#reviews"
+          className="inline-flex items-center gap-1 rounded-sm bg-emerald-700 px-2 py-0.5 text-xs font-semibold text-white"
+        >
+          {reviewData.summary.averageRating}
           <Star size={11} className="fill-white" />
-        </span>
+        </a>
+        <a href="#reviews" className="text-sm text-forest-900 underline">
+          {reviewData.summary.totalReviews} reviews
+        </a>
         <span className="text-sm text-muted">
-          {product.colourCount} colours available
+          · {product.colourCount} colours available
         </span>
       </div>
 
@@ -155,6 +171,16 @@ function ProductInfo({ product }) {
               onUseSize={selectOption(setPetSize, 'petSize')}
             />
           </div>
+        )}
+
+        {product.petCuts.length > 0 && (
+          <OptionSelector
+            label="Pet cut"
+            options={petCutOptions}
+            selectedValue={petCut}
+            onChange={selectOption(setPetCut, 'petCut')}
+            errorMessage={errors.petCut}
+          />
         )}
 
         <div>
@@ -249,7 +275,7 @@ function ProductInfo({ product }) {
         </div>
       )}
 
-      <ProductReviewsSection product={product} />
+      <ProductReviewsSection product={product} reviewData={reviewData} />
 
       {isAddressDrawerOpen && (
         <AddressDrawer onClose={() => setIsAddressDrawerOpen(false)} />

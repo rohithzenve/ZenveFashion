@@ -1,13 +1,12 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Star } from 'lucide-react'
-import { fetchProductReviews } from '../../api/reviewApi'
 
-function ProductReviewsSection({ product }) {
-  const { reviews, summary } = fetchProductReviews(product)
+function ProductReviewsSection({ product, reviewData }) {
+  const { reviews, summary } = reviewData
   const topReviews = reviews.slice(0, 3)
 
   return (
-    <section className="mt-8 border-t border-line pt-6">
+    <section id="reviews" className="mt-8 border-t border-line pt-6">
       <h2 className="font-display text-2xl font-medium text-forest-900">
         Ratings & reviews
       </h2>

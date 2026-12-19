@@ -7,29 +7,30 @@ export const heroContent = {
   titleAccent: 'Every season.',
   description:
     'Considered outfits for men, women and pets, and twinning sets made for you and your dog.',
-  image: getImageUrl('hero-twin-look', 1600, 900),
+  image: '/images/hero.jpg',
+  fallbackImage: getImageUrl('hero-showroom-style', 1600, 900),
 }
 
 export const collections = [
   {
     audience: 'men',
     title: 'Men',
-    image: getImageUrl('collection-men', 600, 800),
+    image: '/images/categories/men.jpg',
   },
   {
     audience: 'women',
     title: 'Women',
-    image: getImageUrl('collection-women', 600, 800),
+    image: '/images/categories/women.jpg',
   },
   {
     audience: 'pets',
     title: 'Pets',
-    image: getImageUrl('collection-pets', 600, 800),
+    image: '/images/categories/pets.jpg',
   },
   {
     audience: 'twin',
     title: 'Twinning',
-    image: getImageUrl('collection-twin', 600, 800),
+    image: '/images/categories/twin.jpg',
   },
 ]
 
@@ -42,7 +43,7 @@ export const twinBandContent = {
     'One order, one delivery',
   ],
   buttonLabel: 'Build a twin set',
-  image: getImageUrl('twin-band', 900, 800),
+  image: '/images/twin-banner.jpg',
 }
 
 export const storeContent = {
@@ -50,5 +51,5 @@ export const storeContent = {
   title: 'Try it on, together',
   text: "Shop the full range, try on your size and your pet's size, and pick up online orders. Open daily 10 am to 9 pm.",
   buttonLabel: 'Book a store visit',
-  image: getImageUrl('store-visit', 900, 700),
+  image: '/images/store.jpg',
 }
