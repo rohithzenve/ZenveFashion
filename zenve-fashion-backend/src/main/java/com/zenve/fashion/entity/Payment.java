@@ -23,7 +23,9 @@ public class Payment {
 	@Column(name = "payment_reference", nullable = false, unique = true)
 	private String paymentReference;
 	@Column(name = "gateway_name")
-	private String gatewayName;
+	private String gatewayName;	
+	@Column(name = "gateway_order_id", unique = true)
+	private String gatewayOrderId;
 	@Column(name = "gateway_payment_id")
 	private String gatewayPaymentId;
 	@Column(name = "payment_method")
