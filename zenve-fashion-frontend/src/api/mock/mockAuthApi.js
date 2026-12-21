@@ -5,9 +5,9 @@ const otpExpiryMs = 5 * 60 * 1000
 const defaultUsers = [
   {
     id: 1,
-    fullName: 'Chandran',
+    fullName: 'Your Name',
     phone: '9876543220',
-    email: 'chandran@gmail.com',
+    email: 'you@gmail.com',
     role: 'user',
   },
   {

@@ -149,24 +149,41 @@ function LoginPage() {
   }
 
   return (
+
+    
     <AuthLayout>
+
+      <div className="mb-6 flex gap-3">
+  <Link
+    to="/register"
+    className="flex-1 rounded-lg border border-forest-900 px-4 py-2.5 text-center font-medium text-forest-900 transition hover:bg-forest-50"
+  >
+    Create account
+  </Link>
+
+  <Link
+  to="/login"
+  aria-current="page"
+  className={`${primaryButton} flex-1 text-center`}
+>
+  Sign in
+</Link>
+
+</div>
+
+
+
       {step === 'email' ? (
         <>
-          <p className="text-xs uppercase tracking-[0.25em] text-gold-400">
-            Welcome back
-          </p>
-          <h1 className="mt-2 font-display text-5xl font-medium leading-none text-forest-900">
-            Sign in
-          </h1>
-          <p className="mb-8 mt-3 text-muted">
-            Enter your registered email and we will send you a one-time
-            passcode.
-          </p>
+          
+          <h1 className="mt-2 mb-8 font-display text-5xl font-medium leading-tight text-forest-900">
+  Welcome back
+</h1>
 
-          <form onSubmit={handleSendOtp} className="space-y-4">
+<form onSubmit={handleSendOtp} className="space-y-4">
             <AuthField
               id="login-email"
-              label="Email address"
+           //   label="Email address"
               icon={Mail}
               type="email"
               autoComplete="email"
@@ -179,24 +196,15 @@ function LoginPage() {
             {errorMessage && <AuthMessage>{errorMessage}</AuthMessage>}
 
             <button
-              type="submit"
-              disabled={isSubmitting}
-              className={`${primaryButton} w-full disabled:opacity-60`}
-            >
-              {isSubmitting ? 'Sending OTP...' : 'Send OTP'}
-              {!isSubmitting && <ArrowRight size={16} className="ml-2 inline" />}
-            </button>
+  type="submit"
+  disabled={isSubmitting}
+  className={`${primaryButton} mt-4 w-full disabled:opacity-60`}
+>
+  {isSubmitting ? 'Sending OTP...' : 'Send OTP'}
+</button>
           </form>
 
-          <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
-            New to {brandName}?{' '}
-            <Link
-              to="/register"
-              className="font-medium text-forest-900 underline"
-            >
-              Create an account
-            </Link>
-          </p>
+         
         </>
       ) : (
         <>

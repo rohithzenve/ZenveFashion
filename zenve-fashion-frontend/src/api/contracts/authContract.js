@@ -38,9 +38,9 @@ export const sampleVerifyLoginResponse = {
   token: 'jwt-token-here',
   user: {
     id: 1,
-    fullName: 'Chandran',
+    fullName: 'your name',
     phone: '9876543220',
-    email: 'chandran@gmail.com',
+    email: 'you@gmail.com',
     role: 'user',
   },
 }

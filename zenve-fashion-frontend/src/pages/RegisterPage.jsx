@@ -78,41 +78,51 @@ function RegisterPage() {
 
   return (
     <AuthLayout>
-      <p className="text-xs uppercase tracking-[0.25em] text-gold-400">
-        Join us
-      </p>
-      <h1 className="mt-2 font-display text-5xl font-medium leading-none text-forest-900">
-        Create account
-      </h1>
-      <p className="mb-8 mt-3 text-muted">
-        Sign up once and start shopping right away.
-      </p>
+       <div className="mb-6 flex gap-3">
+  <Link
+    to="/register"
+    className="flex-1 rounded-lg border border-forest-900 px-4 py-2.5 text-center font-medium text-forest-900 transition hover:bg-forest-50"
+  >
+    Create account
+  </Link>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+  <Link
+  to="/login"
+  aria-current="page"
+  className={`${primaryButton} flex-1 text-center`}
+>
+  Sign in
+</Link>
+</div>
+     <h1 className="mt-2 mb-8 font-display text-5xl font-medium leading-tight text-forest-900">
+  Join With your pet
+</h1>
+
+<form onSubmit={handleSubmit} className="space-y-6">
         <AuthField
-          id="register-fullName"
-          name="fullName"
-          label="Full name"
-          icon={User}
-          type="text"
-          autoComplete="name"
-          autoFocus
-          placeholder="Chandran"
-          value={values.fullName}
-          onChange={handleChange}
-          error={errors.fullName}
-        />
+  id="register-fullName"
+  name="fullName"
+  icon={User}
+  type="text"
+  autoComplete="name"
+  autoFocus
+  placeholder="Enter your full name"
+  value={values.fullName}
+  onChange={handleChange}
+  error={errors.fullName}
+/>
+
 
         <AuthField
           id="register-phone"
           name="phone"
-          label="Phone number"
+       //   label="Phone number"
           icon={Phone}
           type="text"
           inputMode="numeric"
           autoComplete="tel"
           maxLength={10}
-          placeholder="9876543220"
+          placeholder="10 digit phone number"
           value={values.phone}
           onChange={handleChange}
           error={errors.phone}
@@ -121,7 +131,7 @@ function RegisterPage() {
         <AuthField
           id="register-email"
           name="email"
-          label="Email address"
+       //   label="Email address"
           icon={Mail}
           type="email"
           autoComplete="email"
@@ -138,17 +148,12 @@ function RegisterPage() {
           disabled={isSubmitting}
           className={`${primaryButton} w-full disabled:opacity-60`}
         >
-          {isSubmitting ? 'Creating account...' : 'Create account'}
-          {!isSubmitting && <ArrowRight size={16} className="ml-2 inline" />}
+          {isSubmitting ? 'Creating account...' : 'Send OTP'}
+          
         </button>
       </form>
 
-      <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
-        Already have an account?{' '}
-        <Link to="/login" className="font-medium text-forest-900 underline">
-          Sign in
-        </Link>
-      </p>
+      
     </AuthLayout>
   )
 }

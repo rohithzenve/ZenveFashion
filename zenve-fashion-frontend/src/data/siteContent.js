@@ -3,12 +3,12 @@ const getImageUrl = (seed, width, height) =>
 
 export const heroContent = {
   tag: 'Winter 2026',
-  titleLead: 'Dress together.',
-  titleAccent: 'Every season.',
+  titleLead: 'Trendy together.',
+  titleAccent: 'All season.',
   description:
     'Considered outfits for men, women and pets, and twinning sets made for you and your dog.',
   image: '/images/hero.jpg',
-  fallbackImage: getImageUrl('hero-showroom-style', 1600, 900),
+  fallbackImage: getImageUrl('hero-showroom-style', 1600, 1700),
 }
 
 export const collections = [
