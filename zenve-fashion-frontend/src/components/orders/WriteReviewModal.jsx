@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Star } from 'lucide-react'
 import { submitProductReview } from '../../api/reviewSubmitApi'
+import useAuth from '../../hooks/useAuth'
 import useSubmitAction from '../../hooks/useSubmitAction'
+import { getItemOptionLabels } from '../../utils/cartUtils'
 import { outlineDarkButton, primaryButton } from '../../utils/uiStyles'
 import Modal from '../common/Modal'
 
@@ -9,6 +11,7 @@ const inputClasses =
   'w-full rounded-sm border border-line px-3 py-2.5 text-sm outline-none transition focus:border-forest-900 focus:ring-[3px] focus:ring-gold-400/40'
 
 function WriteReviewModal({ order, item, onClose, onDone }) {
+  const { user } = useAuth()
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [title, setTitle] = useState('')
@@ -23,6 +26,10 @@ function WriteReviewModal({ order, item, onClose, onDone }) {
       setValidationError('Select a star rating')
       return
     }
+    if (title.trim().length < 3) {
+      setValidationError('Add a short review title')
+      return
+    }
     if (body.trim().length < 10) {
       setValidationError('Write at least 10 characters in your review')
       return
@@ -35,6 +42,9 @@ function WriteReviewModal({ order, item, onClose, onDone }) {
         rating,
         title: title.trim(),
         body: body.trim(),
+        author: user?.fullName || 'Customer',
+        city: order.address?.city,
+        tag: ['Verified Buyer', ...getItemOptionLabels(item)].join(' · '),
       }),
     )
   }
@@ -83,13 +93,16 @@ function WriteReviewModal({ order, item, onClose, onDone }) {
         htmlFor="reviewTitle"
         className="mb-1.5 mt-5 block text-sm font-medium text-forest-900"
       >
-        Review title (optional)
+        Review title
       </label>
       <input
         id="reviewTitle"
         type="text"
         value={title}
-        onChange={(event) => setTitle(event.target.value)}
+        onChange={(event) => {
+          setTitle(event.target.value)
+          setValidationError('')
+        }}
         placeholder="Sum it up in a few words"
         className={inputClasses}
       />
@@ -103,7 +116,10 @@ function WriteReviewModal({ order, item, onClose, onDone }) {
       <textarea
         id="reviewBody"
         value={body}
-        onChange={(event) => setBody(event.target.value)}
+        onChange={(event) => {
+          setBody(event.target.value)
+          setValidationError('')
+        }}
         rows={4}
         placeholder="How was the fit, fabric and finish?"
         className={inputClasses}

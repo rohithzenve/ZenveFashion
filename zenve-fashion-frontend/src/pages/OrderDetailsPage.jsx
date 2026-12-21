@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Download } from 'lucide-react'
 import useOrderDetail from '../hooks/useOrderDetail'
 import { paymentMethods } from '../data/paymentMethods'
+import { downloadOrderInvoice } from '../utils/invoiceUtils'
 import { formatPrice } from '../utils/priceUtils'
 import {
   canCancelOrder,
@@ -69,6 +70,13 @@ function OrderDetailsPage() {
   const paymentMethod = paymentMethods.find(
     (option) => option.value === order.paymentMethod,
   )
+  const paymentLabel =
+    order.paymentMethod === 'razorpay'
+      ? 'Online (Razorpay)'
+      : paymentMethod
+        ? paymentMethod.label
+        : order.paymentMethod
+
   const isTrackable =
     order.status !== 'delivered' && order.status !== 'cancelled'
 
@@ -94,6 +102,18 @@ function OrderDetailsPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <OrderStatusBadge order={order} />
+          {order.status !== 'cancelled' && (
+            <button
+              type="button"
+              onClick={() => downloadOrderInvoice(order)}
+              className={smallOutlineButton}
+            >
+              <span className="flex items-center gap-1.5">
+                <Download size={14} />
+                <span>Download invoice</span>
+              </span>
+            </button>
+          )}
           {canChangeAddress(order) && (
             <button
               type="button"
@@ -189,14 +209,19 @@ function OrderDetailsPage() {
           </Card>
 
           <Card title="Payment">
-            <p className="text-sm text-forest-900">
-              {paymentMethod ? paymentMethod.label : order.paymentMethod}
+            <p className="text-sm font-medium text-forest-900">
+              {paymentLabel}
             </p>
             <p className="text-sm text-muted">
               {order.paymentMethod === 'cod'
                 ? 'Pay in cash on delivery'
                 : 'Payment received'}
             </p>
+            {order.paymentId && (
+              <p className="mt-1 text-xs text-muted">
+                Transaction ID: {order.paymentId}
+              </p>
+            )}
           </Card>
 
           <Card title="Price details">

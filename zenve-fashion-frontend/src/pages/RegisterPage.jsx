@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { ArrowRight, Mail, Phone, User } from 'lucide-react'
 import { registerUser } from '../api/authApi'
 import useAuth from '../hooks/useAuth'
@@ -7,6 +7,7 @@ import { primaryButton } from '../utils/uiStyles'
 import AuthField from '../components/auth/AuthField'
 import AuthLayout from '../components/auth/AuthLayout'
 import AuthMessage from '../components/auth/AuthMessage'
+import AuthTabs from '../components/auth/AuthTabs'
 
 const validate = (values) => {
   const errors = {}
@@ -78,11 +79,10 @@ function RegisterPage() {
 
   return (
     <AuthLayout>
-      <p className="text-xs uppercase tracking-[0.25em] text-gold-400">
-        Join us
-      </p>
-      <h1 className="mt-2 font-display text-5xl font-medium leading-none text-forest-900">
-        Create account
+      <AuthTabs />
+
+      <h1 className="font-display text-5xl font-medium leading-none text-forest-900">
+        Create your account
       </h1>
       <p className="mb-8 mt-3 text-muted">
         Sign up once and start shopping right away.
@@ -142,13 +142,6 @@ function RegisterPage() {
           {!isSubmitting && <ArrowRight size={16} className="ml-2 inline" />}
         </button>
       </form>
-
-      <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
-        Already have an account?{' '}
-        <Link to="/login" className="font-medium text-forest-900 underline">
-          Sign in
-        </Link>
-      </p>
     </AuthLayout>
   )
 }

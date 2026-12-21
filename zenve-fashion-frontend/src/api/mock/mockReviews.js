@@ -2,7 +2,7 @@ const defaultReviewsByAudience = {
   pets: [
     {
       id: 'rev-p1',
-      reviewerName: 'Ananya Sharma',
+      reviewerName: 'Anand',
       city: 'Bengaluru',
       rating: 5,
       title: 'Perfect chest fit for my Indie',
@@ -14,7 +14,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-p2',
-      reviewerName: 'Karthik Raj',
+      reviewerName: 'Karthik ',
       city: 'Chennai',
       rating: 5,
       title: 'Very soft fabric and clean stitching',
@@ -26,7 +26,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-p3',
-      reviewerName: 'Meera Nair',
+      reviewerName: 'Meera ',
       city: 'Kochi',
       rating: 4,
       title: 'Good quality, check chest girth before ordering',
@@ -38,7 +38,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-p4',
-      reviewerName: 'Rohan Verma',
+      reviewerName: 'Ram',
       city: 'Pune',
       rating: 3,
       title: 'Nice look, took 1 extra day to deliver',
@@ -50,7 +50,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-p5',
-      reviewerName: 'Divya Menon',
+      reviewerName: 'Divya ',
       city: 'Hyderabad',
       rating: 2,
       title: 'Slightly snug around double coat',
@@ -64,7 +64,7 @@ const defaultReviewsByAudience = {
   twin: [
     {
       id: 'rev-t1',
-      reviewerName: 'Vikram Malhotra',
+      reviewerName: 'Vikram ',
       city: 'Mumbai',
       rating: 5,
       title: 'Showstopper twinning set for Diwali',
@@ -76,7 +76,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-t2',
-      reviewerName: 'Sneha Iyer',
+      reviewerName: 'Sneha ',
       city: 'Bengaluru',
       rating: 5,
       title: 'Comfortable for both of us',
@@ -88,7 +88,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-t3',
-      reviewerName: 'Arjun Reddy',
+      reviewerName: 'Arjun ',
       city: 'Hyderabad',
       rating: 4,
       title: 'Great tailoring and finish',
@@ -100,7 +100,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-t4',
-      reviewerName: 'Pooja Desai',
+      reviewerName: 'Pooja ',
       city: 'Ahmedabad',
       rating: 3,
       title: 'Good colours, slightly pricey',
@@ -114,7 +114,7 @@ const defaultReviewsByAudience = {
   men: [
     {
       id: 'rev-m1',
-      reviewerName: 'Siddharth Rao',
+      reviewerName: 'Shiva',
       city: 'Bengaluru',
       rating: 5,
       title: 'Tailored drape and rich fabric',
@@ -126,7 +126,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-m2',
-      reviewerName: 'Pranav Kulkarni',
+      reviewerName: 'Praveen',
       city: 'Pune',
       rating: 4,
       title: 'Smart silhouette',
@@ -138,7 +138,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-m3',
-      reviewerName: 'Deepak Nair',
+      reviewerName: 'Deepak ',
       city: 'Chennai',
       rating: 4,
       title: 'True to size',
@@ -150,7 +150,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-m4',
-      reviewerName: 'Harish Kumar',
+      reviewerName: 'Harish ',
       city: 'Coimbatore',
       rating: 2,
       title: 'Had to exchange for a larger size',
@@ -164,7 +164,7 @@ const defaultReviewsByAudience = {
   women: [
     {
       id: 'rev-w1',
-      reviewerName: 'Kavya Krishnan',
+      reviewerName: 'Kavya ',
       city: 'Chennai',
       rating: 5,
       title: 'Elegant fall and detailed finishing',
@@ -176,7 +176,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-w2',
-      reviewerName: 'Nandini Bose',
+      reviewerName: 'Nandini ',
       city: 'Kolkata',
       rating: 5,
       title: 'Worth every rupee',
@@ -188,7 +188,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-w3',
-      reviewerName: 'Aishwarya Joshi',
+      reviewerName: 'Aishwarya ',
       city: 'Mumbai',
       rating: 4,
       title: 'Graceful colour and neat packaging',
@@ -200,7 +200,7 @@ const defaultReviewsByAudience = {
     },
     {
       id: 'rev-w4',
-      reviewerName: 'Ritu Sen',
+      reviewerName: 'Soodan',
       city: 'New Delhi',
       rating: 3,
       title: 'Nice design, delicate fabric',

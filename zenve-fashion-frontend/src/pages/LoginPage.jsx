@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Clock, Mail, ShieldCheck } from 'lucide-react'
 import { requestLoginOtp, verifyLoginOtp } from '../api/authApi'
-import { brandName } from '../data/brandContent'
 import useAuth from '../hooks/useAuth'
 import { primaryButton } from '../utils/uiStyles'
 import AuthField from '../components/auth/AuthField'
 import AuthLayout from '../components/auth/AuthLayout'
 import AuthMessage from '../components/auth/AuthMessage'
+import AuthTabs from '../components/auth/AuthTabs'
 import OtpInput from '../components/auth/OtpInput'
 
 const OTP_EXPIRY_SECONDS = 300
@@ -152,11 +152,10 @@ function LoginPage() {
     <AuthLayout>
       {step === 'email' ? (
         <>
-          <p className="text-xs uppercase tracking-[0.25em] text-gold-400">
+          <AuthTabs />
+
+          <h1 className="font-display text-5xl font-medium leading-none text-forest-900">
             Welcome back
-          </p>
-          <h1 className="mt-2 font-display text-5xl font-medium leading-none text-forest-900">
-            Sign in
           </h1>
           <p className="mb-8 mt-3 text-muted">
             Enter your registered email and we will send you a one-time
@@ -187,16 +186,6 @@ function LoginPage() {
               {!isSubmitting && <ArrowRight size={16} className="ml-2 inline" />}
             </button>
           </form>
-
-          <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
-            New to {brandName}?{' '}
-            <Link
-              to="/register"
-              className="font-medium text-forest-900 underline"
-            >
-              Create an account
-            </Link>
-          </p>
         </>
       ) : (
         <>
