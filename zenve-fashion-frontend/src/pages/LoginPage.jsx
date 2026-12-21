@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Clock, Mail, ShieldCheck } from 'lucide-react'
 import { requestLoginOtp, verifyLoginOtp } from '../api/authApi'
-import { brandName } from '../data/brandContent'
 import useAuth from '../hooks/useAuth'
 import { primaryButton } from '../utils/uiStyles'
 import AuthField from '../components/auth/AuthField'
 import AuthLayout from '../components/auth/AuthLayout'
 import AuthMessage from '../components/auth/AuthMessage'
+import AuthTabs from '../components/auth/AuthTabs'
 import OtpInput from '../components/auth/OtpInput'
 
 const OTP_EXPIRY_SECONDS = 300
@@ -175,6 +175,15 @@ function LoginPage() {
 
       {step === 'email' ? (
         <>
+          <AuthTabs />
+
+          <h1 className="font-display text-5xl font-medium leading-none text-forest-900">
+            Welcome back
+          </h1>
+          <p className="mb-8 mt-3 text-muted">
+            Enter your registered email and we will send you a one-time
+            passcode.
+          </p>
           
           <h1 className="mt-2 mb-8 font-display text-5xl font-medium leading-tight text-forest-900">
   Welcome back

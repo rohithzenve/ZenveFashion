@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { ArrowRight, Mail, Phone, User } from 'lucide-react'
 import { registerUser } from '../api/authApi'
 import useAuth from '../hooks/useAuth'
@@ -7,6 +7,7 @@ import { primaryButton } from '../utils/uiStyles'
 import AuthField from '../components/auth/AuthField'
 import AuthLayout from '../components/auth/AuthLayout'
 import AuthMessage from '../components/auth/AuthMessage'
+import AuthTabs from '../components/auth/AuthTabs'
 
 const validate = (values) => {
   const errors = {}
@@ -78,6 +79,14 @@ function RegisterPage() {
 
   return (
     <AuthLayout>
+      <AuthTabs />
+
+      <h1 className="font-display text-5xl font-medium leading-none text-forest-900">
+        Create your account
+      </h1>
+      <p className="mb-8 mt-3 text-muted">
+        Sign up once and start shopping right away.
+      </p>
        <div className="mb-6 flex gap-3">
   <Link
     to="/register"

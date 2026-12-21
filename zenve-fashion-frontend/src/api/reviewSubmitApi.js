@@ -1,12 +1,16 @@
 import httpClient from './httpClient'
 import { PRODUCT_REVIEW_ENDPOINT } from './contracts/orderContract'
-import { saveMockUserReview } from './mock/mockOrderApi'
+import { saveUserReview } from './mock/userReviewStore'
 
 const shouldUseMockData = import.meta.env.VITE_USE_MOCK !== 'false'
 
+const wait = (milliseconds) =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds))
+
 export const submitProductReview = async (review) => {
   if (shouldUseMockData) {
-    return saveMockUserReview(review)
+    await wait(600)
+    return saveUserReview(review)
   }
 
   const response = await httpClient.post(

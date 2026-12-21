@@ -74,6 +74,9 @@ const buildSeedOrder = ({ orderId, daysAgo, status, paymentMethod, items }) => {
     placedAt: new Date(placedAtMs).toISOString(),
     status,
     paymentMethod,
+    paymentId: paymentMethod === 'cod' ? '' : `pay_demo_${orderId}`,
+    razorpayOrderId: '',
+    paymentStatus: paymentMethod === 'cod' ? 'pending' : 'paid',
     address: sampleAddress,
     items,
     summary,
@@ -254,6 +257,9 @@ export const createMockOrder = async ({
   items,
   address,
   paymentMethod,
+  paymentId,
+  razorpayOrderId,
+  paymentStatus,
   summary,
 }) => {
   await wait(800)
@@ -264,6 +270,10 @@ export const createMockOrder = async ({
     placedAt: new Date().toISOString(),
     status: 'placed',
     paymentMethod,
+    paymentId: paymentId || '',
+    razorpayOrderId: razorpayOrderId || '',
+    paymentStatus:
+      paymentStatus || (paymentMethod === 'cod' ? 'pending' : 'paid'),
     address,
     items: items.map((item, index) => ({
       itemId: `${orderId}-${index + 1}`,

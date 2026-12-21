@@ -1,6 +1,7 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircle2, Download } from 'lucide-react'
 import { paymentMethods } from '../data/paymentMethods'
+import { downloadOrderInvoice } from '../utils/invoiceUtils'
 import { formatPrice } from '../utils/priceUtils'
 import { getItemOptionLabels } from '../utils/cartUtils'
 import { outlineDarkButton, primaryButton } from '../utils/uiStyles'
@@ -16,6 +17,13 @@ function OrderSuccessPage() {
   const paymentMethod = paymentMethods.find(
     (option) => option.value === order.paymentMethod,
   )
+  const paymentLabel =
+    order.paymentMethod === 'razorpay'
+      ? 'Online (Razorpay)'
+      : paymentMethod
+        ? paymentMethod.label
+        : order.paymentMethod
+
   const placedDate = new Date(order.placedAt).toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
@@ -47,22 +55,38 @@ function OrderSuccessPage() {
           </div>
           <div>
             <p className="text-xs text-muted">Payment</p>
-            <p className="font-semibold text-forest-900">
-              {paymentMethod ? paymentMethod.label : order.paymentMethod}
-            </p>
+            <p className="font-semibold text-forest-900">{paymentLabel}</p>
+            {order.paymentId && (
+              <p className="mt-0.5 truncate text-xs text-emerald-700">
+                ID: {order.paymentId}
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="border-t border-line p-5 text-sm">
-          <p className="text-xs text-muted">Delivering to</p>
-          <p className="font-semibold text-forest-900">
-            {order.address.fullName}
-          </p>
-          <p className="text-muted">
-            {order.address.addressLine}, {order.address.city},{' '}
-            {order.address.state} - {order.address.pincode}
-          </p>
-          <p className="text-muted">Phone: {order.address.phone}</p>
+        <div className="flex flex-wrap items-start justify-between gap-4 border-t border-line p-5 text-sm">
+          <div>
+            <p className="text-xs text-muted">Delivering to</p>
+            <p className="font-semibold text-forest-900">
+              {order.address.fullName}
+            </p>
+            <p className="text-muted">
+              {order.address.addressLine}, {order.address.city},{' '}
+              {order.address.state} - {order.address.pincode}
+            </p>
+            <p className="text-muted">Phone: {order.address.phone}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => downloadOrderInvoice(order)}
+            className={outlineDarkButton}
+          >
+            <span className="flex items-center gap-2">
+              <Download size={15} />
+              <span>Download invoice</span>
+            </span>
+          </button>
         </div>
 
         <ul className="space-y-4 border-t border-line p-5">
@@ -96,7 +120,9 @@ function OrderSuccessPage() {
         </ul>
 
         <div className="flex items-center justify-between border-t border-line p-5">
-          <span className="font-semibold text-forest-900">Total paid</span>
+          <span className="font-semibold text-forest-900">
+            {order.paymentMethod === 'cod' ? 'Amount payable' : 'Total paid'}
+          </span>
           <span className="text-2xl font-semibold text-forest-900">
             {formatPrice(order.summary.total)}
           </span>

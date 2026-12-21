@@ -1,12 +1,10 @@
-import { getCategoryImage } from '../../data/categoryImages'
 import { isChipActive } from '../../utils/shopFilterUtils'
-import FallbackImage from '../common/FallbackImage'
 
 function AudienceTabs({ options, selectedFilters, onSelect }) {
   return (
     <div className="flex flex-wrap gap-x-3 border-b border-line">
       {options.map((option) => {
-        const image = getCategoryImage(option.id)
+        const Icon = option.icon
         const isActive = isChipActive(option, selectedFilters)
 
         return (
@@ -17,18 +15,13 @@ function AudienceTabs({ options, selectedFilters, onSelect }) {
             className="group relative flex min-w-[88px] flex-col items-center gap-2 px-2 pb-3 pt-2"
           >
             <span
-              className={`block h-16 w-16 overflow-hidden rounded-2xl bg-[#dcebe1] transition duration-300 ${
+              className={`flex h-16 w-16 items-center justify-center rounded-2xl transition duration-300 ${
                 isActive
-                  ? 'ring-2 ring-forest-900 ring-offset-2'
-                  : 'group-hover:-translate-y-0.5 group-hover:shadow-md'
+                  ? 'bg-forest-900 text-gold-300 shadow-md'
+                  : 'bg-[#e6f0e9] text-forest-800 group-hover:-translate-y-0.5 group-hover:bg-[#d9e8de]'
               }`}
             >
-              <FallbackImage
-                src={image.src}
-                fallbackSrc={image.fallbackSrc}
-                alt={option.label}
-                className="h-full w-full object-cover"
-              />
+              <Icon size={36} />
             </span>
             <span
               className={`text-sm transition ${

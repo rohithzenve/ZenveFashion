@@ -10,7 +10,7 @@ export const ORDER_ENDPOINTS = {
 export const PRODUCT_REVIEW_ENDPOINT = (productId) =>
   `/products/${productId}/reviews`
 
-export const PAYMENT_METHOD_VALUES = ['upi', 'card', 'cod']
+export const PAYMENT_METHOD_VALUES = ['upi', 'card', 'cod', 'razorpay']
 
 export const ORDER_STATUS_VALUES = [
   'placed',
@@ -26,6 +26,10 @@ export const buildOrderPayload = ({
   address,
   promoCode,
   paymentMethod,
+  paymentId,
+  razorpayOrderId,
+  razorpaySignature,
+  paymentStatus,
 }) => ({
   items: items.map((item) => ({
     productId: item.productId,
@@ -46,4 +50,9 @@ export const buildOrderPayload = ({
   },
   promoCode: promoCode || null,
   paymentMethod,
+  paymentId: paymentId || null,
+  razorpayOrderId: razorpayOrderId || null,
+  razorpaySignature: razorpaySignature || null,
+  paymentStatus:
+    paymentStatus || (paymentMethod === 'cod' ? 'pending' : 'paid'),
 })
