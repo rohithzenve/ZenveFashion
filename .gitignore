@@ -9,9 +9,12 @@ dist/
 
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 venv/
 .venv/
+
+# Nested Git backup
+.git_backup/
 
 # IDE
 .vscode/
