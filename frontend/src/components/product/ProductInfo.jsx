@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check, MapPin, Star, Truck } from 'lucide-react'
+import { Check, MapPin, ShieldCheck, Star, Truck } from 'lucide-react'
 import useCart from '../../hooks/useCart'
 import useAddresses from '../../hooks/useAddresses'
 import { fetchProductReviews } from '../../api/reviewApi'
@@ -21,6 +21,10 @@ function ProductInfo({ product }) {
   const navigate = useNavigate()
   const { addItem } = useCart()
   const { selectedAddress } = useAddresses()
+  const colors = product.colors || []
+  const [selectedColor, setSelectedColor] = useState(
+    () => product.color || colors[0]?.name || '',
+  )
   const [humanSize, setHumanSize] = useState('')
   const [petSize, setPetSize] = useState('')
   const [petCut, setPetCut] = useState('')
@@ -28,7 +32,11 @@ function ProductInfo({ product }) {
   const [errors, setErrors] = useState({})
   const [isAdded, setIsAdded] = useState(false)
   const [isAddressDrawerOpen, setIsAddressDrawerOpen] = useState(false)
-  const [reviewData] = useState(() => fetchProductReviews(product))
+  const [localReviewData] = useState(() => fetchProductReviews(product))
+
+  const reviewData = product.ratingSummary
+    ? { reviews: localReviewData.reviews, summary: product.ratingSummary }
+    : localReviewData
 
   const hasDiscount = product.discountPercent > 0
   const deliveryEstimate = getDeliveryEstimate(selectedAddress?.pincode)
@@ -51,6 +59,9 @@ function ProductInfo({ product }) {
   const validateSelection = () => {
     const nextErrors = {}
 
+    if (colors.length > 0 && !selectedColor) {
+      nextErrors.color = 'Select a colour'
+    }
     if (product.humanSizes.length > 0 && !humanSize) {
       nextErrors.humanSize = 'Select a size'
     }
@@ -66,7 +77,7 @@ function ProductInfo({ product }) {
   }
 
   const buildCartItem = () => ({
-    lineId: [product.id, humanSize, petSize, petCut].join('-'),
+    lineId: [product.id, selectedColor, humanSize, petSize, petCut].join('-'),
     productId: product.id,
     name: product.name,
     brand: product.brand,
@@ -74,6 +85,7 @@ function ProductInfo({ product }) {
     price: product.price,
     discountPercent: product.discountPercent,
     quantity,
+    color: selectedColor,
     size: humanSize,
     petSize,
     petType: product.petType || '',
@@ -96,9 +108,17 @@ function ProductInfo({ product }) {
 
   return (
     <div>
-      <p className="text-xs uppercase tracking-[0.2em] text-muted">
-        {product.brand} · {product.category}
-      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs uppercase tracking-[0.2em] text-muted">
+          {product.brand} · {product.category}
+        </p>
+        {product.assuredBadge && (
+          <span className="inline-flex items-center gap-1 rounded-sm bg-forest-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-300">
+            <ShieldCheck size={11} />
+            Zenve Assured
+          </span>
+        )}
+      </div>
 
       <h1 className="mt-2 font-display text-4xl font-medium leading-tight text-forest-900 md:text-[44px]">
         {product.name}
@@ -113,14 +133,22 @@ function ProductInfo({ product }) {
           <Star size={11} className="fill-white" />
         </a>
         <a href="#reviews" className="text-sm text-forest-900 underline">
-          {reviewData.summary.totalReviews} reviews
+          {reviewData.summary.totalRatings
+            ? `${reviewData.summary.totalRatings} ratings · ${reviewData.summary.totalReviews} reviews`
+            : `${reviewData.summary.totalReviews} reviews`}
         </a>
         <span className="text-sm text-muted">
           · {product.colourCount} colours available
         </span>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-baseline gap-x-3">
+      {product.offerTag && (
+        <p className="mt-3 inline-block rounded-sm bg-ivory px-2.5 py-1 text-xs font-semibold text-emerald-700">
+          {product.offerTag}
+        </p>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-baseline gap-x-3">
         <span className="text-3xl font-semibold text-forest-900">
           {formatPrice(getFinalPrice(product))}
         </span>
@@ -140,6 +168,45 @@ function ProductInfo({ product }) {
       <p className="mt-5 text-muted">{product.description}</p>
 
       <div className="mt-6 space-y-5 border-t border-line pt-6">
+        {colors.length > 0 && (
+          <div>
+            <p className="mb-2.5 text-sm font-medium text-forest-900">
+              Colour:{' '}
+              <span className="font-semibold text-forest-900">
+                {selectedColor}
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              {colors.map((colorItem) => {
+                const isSelected = selectedColor === colorItem.name
+                return (
+                  <button
+                    key={colorItem.name}
+                    type="button"
+                    onClick={() =>
+                      selectOption(setSelectedColor, 'color')(colorItem.name)
+                    }
+                    className={`flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs font-medium transition ${
+                      isSelected
+                        ? 'border-forest-900 bg-ivory text-forest-900'
+                        : 'border-line bg-white text-muted hover:border-forest-900'
+                    }`}
+                  >
+                    <span
+                      className="h-4 w-4 rounded-full border border-black/15"
+                      style={{ backgroundColor: colorItem.hex }}
+                    />
+                    <span>{colorItem.name}</span>
+                  </button>
+                )
+              })}
+            </div>
+            {errors.color && (
+              <p className="mt-1.5 text-xs text-red-600">{errors.color}</p>
+            )}
+          </div>
+        )}
+
         {product.humanSizes.length > 0 && (
           <div className="space-y-3">
             <OptionSelector
@@ -242,8 +309,20 @@ function ProductInfo({ product }) {
       <div className="mt-7 space-y-3 border-t border-line pt-6 text-sm">
         <p className="flex items-center gap-3 text-forest-900">
           <Truck size={18} className="text-gold-400" />
-          Complimentary delivery above ₹3,000
+          {product.freeDelivery
+            ? 'Free delivery on this item'
+            : 'Complimentary delivery above ₹3,000'}
         </p>
+        {product.sellerName && (
+          <p className="text-xs text-muted">
+            Sold by{' '}
+            <span className="font-medium text-forest-900">
+              {product.sellerName}
+            </span>
+            {product.sellerRating ? ` · ${product.sellerRating} ★ Seller` : ''}
+            {product.codAvailable ? ' · Cash on Delivery available' : ''}
+          </p>
+        )}
         <ul className="space-y-2">
           {product.highlights.map((highlight) => (
             <li key={highlight} className="flex items-start gap-3 text-muted">

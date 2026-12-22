@@ -1,25 +1,25 @@
 export const ORDER_ENDPOINTS = {
-  create: "/orders",
-  list: "/orders",
+  create: '/orders',
+  list: '/orders',
   detail: (orderId) => `/orders/${orderId}`,
   cancel: (orderId) => `/orders/${orderId}/cancel`,
   address: (orderId) => `/orders/${orderId}/address`,
   returns: (orderId) => `/orders/${orderId}/returns`,
-};
+}
 
 export const PRODUCT_REVIEW_ENDPOINT = (productId) =>
-  `/products/${productId}/reviews`;
+  `/products/${productId}/reviews`
 
-export const PAYMENT_METHOD_VALUES = ["upi", "card", "cod", "razorpay"];
+export const PAYMENT_METHOD_VALUES = ['upi', 'card', 'cod', 'razorpay']
 
 export const ORDER_STATUS_VALUES = [
-  "placed",
-  "packed",
-  "shipped",
-  "out_for_delivery",
-  "delivered",
-  "cancelled",
-];
+  'placed',
+  'packed',
+  'shipped',
+  'out_for_delivery',
+  'delivered',
+  'cancelled',
+]
 
 export const buildOrderPayload = ({
   items,
@@ -33,6 +33,7 @@ export const buildOrderPayload = ({
 }) => ({
   items: items.map((item) => ({
     productId: item.productId,
+    color: item.color || null,
     quantity: item.quantity,
     size: item.size,
     petSize: item.petSize,
@@ -54,5 +55,5 @@ export const buildOrderPayload = ({
   razorpayOrderId: razorpayOrderId || null,
   razorpaySignature: razorpaySignature || null,
   paymentStatus:
-    paymentStatus || (paymentMethod === "cod" ? "pending" : "paid"),
-});
+    paymentStatus || (paymentMethod === 'cod' ? 'pending' : 'paid'),
+})

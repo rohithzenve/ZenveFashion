@@ -6,6 +6,7 @@ export const standardDeliveryFee = 150
 
 export const getItemOptionLabels = (item) =>
   [
+    item.color && `Colour ${item.color}`,
     item.size && `Size ${item.size}`,
     item.petSize && `Pet size ${item.petSize}`,
     item.petCut &&

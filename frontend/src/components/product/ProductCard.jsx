@@ -3,6 +3,7 @@ import { formatPrice, getFinalPrice } from '../../utils/priceUtils'
 
 function ProductCard({ product, index = 0 }) {
   const hasDiscount = product.discountPercent > 0
+  const colors = product.colors || []
 
   return (
     <div
@@ -38,16 +39,31 @@ function ProductCard({ product, index = 0 }) {
         <h3 className="mt-3.5 truncate font-display text-[22px] font-medium leading-tight text-forest-900">
           {product.name}
         </h3>
-        <p className="text-sm text-muted">
-          <span className="font-medium text-forest-900">
-            {formatPrice(getFinalPrice(product))}
-          </span>
-          {hasDiscount && (
-            <span className="ml-2 line-through">
-              {formatPrice(product.price)}
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm text-muted">
+            <span className="font-medium text-forest-900">
+              {formatPrice(getFinalPrice(product))}
             </span>
+            {hasDiscount && (
+              <span className="ml-2 line-through">
+                {formatPrice(product.price)}
+              </span>
+            )}
+          </p>
+
+          {colors.length > 0 && (
+            <div className="flex items-center gap-1">
+              {colors.slice(0, 4).map((colorItem) => (
+                <span
+                  key={colorItem.name}
+                  title={colorItem.name}
+                  className="h-3 w-3 rounded-full border border-line"
+                  style={{ backgroundColor: colorItem.hex }}
+                />
+              ))}
+            </div>
           )}
-        </p>
+        </div>
       </Link>
     </div>
   )

@@ -3,29 +3,67 @@ import { orderStages } from '../../data/orderOptions'
 import { formatDateTime } from '../../utils/orderUtils'
 
 function TrackingTimeline({ order }) {
-  const isCancelled = order.status === 'cancelled'
+  const trackingEvents = Array.isArray(order?.trackingEvents)
+    ? order.trackingEvents
+    : []
+
+  const status = order?.status ?? order?.orderStatus ?? ''
+  const isCancelled = status.toLowerCase() === 'cancelled'
+
   const eventByStatus = Object.fromEntries(
-    order.trackingEvents.map((event) => [event.status, event]),
+    trackingEvents.map((event) => [event.status, event]),
   )
-  const steps = isCancelled ? order.trackingEvents : orderStages
+
+  const steps = isCancelled
+    ? trackingEvents.length
+      ? trackingEvents
+      : [{ status: 'cancelled', label: 'Cancelled', description: 'This order was cancelled.' }]
+    : Array.isArray(orderStages)
+      ? orderStages
+      : []
+
+  if (steps.length === 0) {
+    return (
+      <p className="text-sm text-muted">
+        Tracking information is not available yet.
+      </p>
+    )
+  }
 
   return (
     <ol>
       {steps.map((step, index) => {
         const event = eventByStatus[step.status]
         const isReached = Boolean(event)
-        const isCurrent = step.status === order.status
+        const isCurrent = step.status === status
         const isLast = index === steps.length - 1
-        const isNextReached =
-          !isLast && Boolean(eventByStatus[steps[index + 1].status])
+
+        const nextStep = steps[index + 1]
+        const isNextReached = nextStep
+          ? Boolean(eventByStatus[nextStep.status])
+          : false
+
         const isCancelStep = step.status === 'cancelled'
 
         let circleClasses = 'border-line bg-white text-muted'
-        if (isReached) circleClasses = 'border-gold-400 bg-gold-400 text-forest-950'
-        if (isCancelStep) circleClasses = 'border-red-600 bg-red-600 text-white'
+
+        if (isReached) {
+          circleClasses =
+            'border-gold-400 bg-gold-400 text-forest-950'
+        }
+
+        if (isCancelStep) {
+          circleClasses = 'border-red-600 bg-red-600 text-white'
+        }
+
+        const description =
+          event?.description || step.description || ''
 
         return (
-          <li key={step.status} className="relative flex gap-4 pb-8 last:pb-0">
+          <li
+            key={step.status || index}
+            className="relative flex gap-4 pb-8 last:pb-0"
+          >
             {!isLast && (
               <span
                 className={`absolute left-[15px] top-8 h-[calc(100%-2rem)] w-px ${
@@ -36,7 +74,9 @@ function TrackingTimeline({ order }) {
 
             <span
               className={`z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${circleClasses} ${
-                isCurrent && !isCancelStep ? 'ring-4 ring-gold-400/30' : ''
+                isCurrent && !isCancelStep
+                  ? 'ring-4 ring-gold-400/30'
+                  : ''
               }`}
             >
               {isCancelStep ? (
@@ -51,15 +91,19 @@ function TrackingTimeline({ order }) {
             <div>
               <p
                 className={`text-sm ${
-                  isReached ? 'font-semibold text-forest-900' : 'text-muted'
+                  isReached
+                    ? 'font-semibold text-forest-900'
+                    : 'text-muted'
                 }`}
               >
-                {step.label}
+                {step.label || step.status || 'Order update'}
               </p>
+
               <p className="text-xs text-muted">
-                {isReached ? step.description || event.description : step.description}
+                {description}
               </p>
-              {event && (
+
+              {event?.at && (
                 <p className="mt-0.5 text-xs text-forest-800">
                   {formatDateTime(event.at)}
                 </p>

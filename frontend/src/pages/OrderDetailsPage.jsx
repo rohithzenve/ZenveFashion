@@ -14,7 +14,6 @@ import {
   isReturnWindowOpen,
 } from "../utils/orderUtils";
 import { outlineDarkButton } from "../utils/uiStyles";
-import SummaryRows from "../components/cart/SummaryRows";
 import OrderActionModals from "../components/orders/OrderActionModals";
 import OrderItemRow from "../components/orders/OrderItemRow";
 import OrderStatusBadge from "../components/orders/OrderStatusBadge";
@@ -23,7 +22,10 @@ import { smallOutlineButton } from "../components/orders/orderButtonStyles";
 
 function Card({ id, title, action, children }) {
   return (
-    <section id={id} className="scroll-mt-44 border border-line bg-white p-5">
+    <section
+      id={id}
+      className="scroll-mt-44 border border-line bg-white p-5"
+    >
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 className="font-display text-2xl font-semibold text-forest-900">
           {title}
@@ -37,7 +39,9 @@ function Card({ id, title, action, children }) {
 
 function OrderDetailsPage() {
   const { orderId } = useParams();
-  const { order, isLoading, errorMessage, reload } = useOrderDetail(orderId);
+  const { order, isLoading, errorMessage, reload } =
+    useOrderDetail(orderId);
+
   const [modal, setModal] = useState(null);
 
   const closeModal = useCallback(() => setModal(null), []);
@@ -56,9 +60,11 @@ function OrderDetailsPage() {
         <h1 className="font-display text-4xl font-medium text-forest-900">
           {errorMessage ? "Something went wrong" : "Order not found"}
         </h1>
+
         <p className="mb-8 mt-2 text-muted">
           {errorMessage || "We could not find this order."}
         </p>
+
         <Link to="/orders" className={outlineDarkButton}>
           Back to my orders
         </Link>
@@ -66,19 +72,106 @@ function OrderDetailsPage() {
     );
   }
 
-  const handleAction = (type, item) => setModal({ type, order, item });
+  // Backend order items
+  const items = Array.isArray(order.items)
+    ? order.items
+    : Array.isArray(order.orderItems)
+      ? order.orderItems
+      : [];
+
+  // Backend sends address fields directly on the order
+  const address = order.address ?? order.shippingAddress ?? {};
+
+  const addressName =
+    address.fullName ??
+    address.customerName ??
+    order.customerName ??
+    "Customer";
+
+  const addressLine =
+    address.addressLine ??
+    address.addressLine1 ??
+    address.address_line1 ??
+    order.addressLine1 ??
+    "";
+
+  const addressLine2 =
+    address.addressLine2 ?? order.addressLine2 ?? "";
+
+  const city = address.city ?? order.city ?? "";
+  const stateName = address.state ?? order.state ?? "";
+
+  const pincode =
+    address.pincode ??
+    address.postalCode ??
+    address.postal_code ??
+    order.postalCode ??
+    "";
+
+  const country = address.country ?? order.country ?? "";
+
+  const phone =
+    address.phone ??
+    order.customerPhone ??
+    "";
+
+  // Backend sends monetary fields directly on the order
+  const subtotal = Number(order.subtotal ?? 0);
+  const deliveryAmount = Number(order.shippingAmount ?? 0);
+  const discount = Number(order.discountAmount ?? 0);
+  const total = Number(order.totalAmount ?? 0);
+
+  // Delivery dates are optional in the current API response
+  const delivery = order.estimatedDelivery ?? {};
+
+  const deliveryFrom =
+    delivery.from ??
+    order.estimatedDeliveryFrom ??
+    order.estimated_delivery_from ??
+    null;
+
+  const deliveryTo =
+    delivery.to ??
+    order.estimatedDeliveryDate ??
+    order.estimatedDeliveryTo ??
+    order.estimated_delivery_date ??
+    null;
+
+  const orderNumber =
+    order.orderNumber ?? order.orderId ?? order.id ?? orderId;
+
+  const status = String(
+    order.status ?? order.orderStatus ?? ""
+  ).toLowerCase();
+
+  const paymentMethodValue =
+    order.paymentMethod ?? order.payment_method ?? "";
+
   const paymentMethod = paymentMethods.find(
-    (option) => option.value === order.paymentMethod,
+    (option) =>
+      String(option.value).toLowerCase() ===
+      String(paymentMethodValue).toLowerCase()
   );
+
   const paymentLabel =
-    order.paymentMethod === "razorpay"
+    paymentMethodValue.toLowerCase() === "razorpay"
       ? "Online (Razorpay)"
       : paymentMethod
         ? paymentMethod.label
-        : order.paymentMethod;
+        : paymentMethodValue || "Not specified";
 
   const isTrackable =
-    order.status !== "delivered" && order.status !== "cancelled";
+    status !== "delivered" && status !== "cancelled";
+
+  const placedAt =
+    order.placedAt ??
+    order.createdAt ??
+    order.orderDate ??
+    null;
+
+  const handleAction = (type, item = null) => {
+    setModal({ type, order, item });
+  };
 
   return (
     <main className="mx-auto max-w-[1100px] px-4 py-10 md:px-8 md:py-14">
@@ -93,16 +186,19 @@ function OrderDetailsPage() {
       <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl font-medium leading-tight text-forest-900 md:text-5xl">
-            Order {order.orderId}
+            Order {orderNumber}
           </h1>
+
           <p className="mt-1 text-muted">
-            Placed on {formatOrderDate(order.placedAt)}
+            Placed on{" "}
+            {placedAt ? formatOrderDate(placedAt) : "Date unavailable"}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <OrderStatusBadge order={order} />
-          {order.status !== "cancelled" && (
+
+          {status !== "cancelled" && (
             <button
               type="button"
               onClick={() => downloadOrderInvoice(order)}
@@ -114,6 +210,7 @@ function OrderDetailsPage() {
               </span>
             </button>
           )}
+
           {canChangeAddress(order) && (
             <button
               type="button"
@@ -123,6 +220,7 @@ function OrderDetailsPage() {
               Change address
             </button>
           )}
+
           {canCancelOrder(order) && (
             <button
               type="button"
@@ -139,41 +237,80 @@ function OrderDetailsPage() {
         <div className="space-y-6">
           <Card id="tracking" title="Order tracking">
             {isTrackable && (
-              <p className="mb-5 bg-ivory p-3 text-sm text-forest-900">
-                Estimated delivery:{" "}
-                <span className="font-semibold">
-                  {formatShortDate(order.estimatedDelivery.from)} -{" "}
-                  {formatShortDate(order.estimatedDelivery.to)}
-                </span>
-              </p>
+              <div className="mb-5 bg-ivory p-3 text-sm text-forest-900">
+                <p className="font-medium">Estimated delivery</p>
+
+                {deliveryFrom || deliveryTo ? (
+                  <span className="font-semibold">
+                    {deliveryFrom
+                      ? formatShortDate(deliveryFrom)
+                      : "To be confirmed"}
+                    {" - "}
+                    {deliveryTo
+                      ? formatShortDate(deliveryTo)
+                      : "To be confirmed"}
+                  </span>
+                ) : (
+                  <p className="mt-1 text-muted">
+                    Delivery date will be updated soon.
+                  </p>
+                )}
+              </div>
             )}
+
             <TrackingTimeline order={order} />
           </Card>
 
-          <Card title={`Items (${order.items.length})`}>
+          <Card title={`Items (${items.length})`}>
             {isReturnWindowOpen(order) && (
               <p className="mb-4 bg-ivory p-3 text-sm text-muted">
                 Return or exchange is available until{" "}
-                {formatOrderDate(getReturnDeadline(order))}.
+                {formatOrderDate(getReturnDeadline(order))}
               </p>
             )}
-            <ul className="divide-y divide-line">
-              {order.items.map((item) => (
-                <OrderItemRow
-                  key={item.itemId}
-                  order={order}
-                  item={item}
-                  onAction={handleAction}
-                />
-              ))}
-            </ul>
+
+            {items.length > 0 ? (
+              <ul className="divide-y divide-line">
+                {items.map((item, index) => (
+                  <OrderItemRow
+                    key={
+                      item.itemId ??
+                      item.orderItemId ??
+                      `${item.productId ?? "item"}-${index}`
+                    }
+                    order={order}
+                    item={{
+                      ...item,
+                      name:
+                        item.productTitle ??
+                        item.name ??
+                        item.productName ??
+                        "Product",
+                      price: Number(
+                        item.unitPrice ?? item.price ?? 0
+                      ),
+                      quantity: Number(item.quantity ?? 1),
+                    }}
+                    onAction={handleAction}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="py-3 text-sm text-muted">
+                Order item details are not available.
+              </p>
+            )}
           </Card>
 
           {order.refund && (
             <div className="border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-              Refund of {formatPrice(order.refund.amount)} has been initiated to
-              the {order.refund.method.toLowerCase()}. It usually takes 5 to 7
-              business days to reflect.
+              Refund of{" "}
+              {formatPrice(Number(order.refund.amount) || 0)}{" "}
+              has been initiated to the{" "}
+              {String(
+                order.refund.method ?? "original payment method"
+              ).toLowerCase()}.
+              It usually takes 5 to 7 business days to reflect.
             </div>
           )}
         </div>
@@ -194,14 +331,40 @@ function OrderDetailsPage() {
             }
           >
             <p className="text-sm font-semibold text-forest-900">
-              {order.address.fullName}
+              {addressName}
             </p>
+
             <p className="text-sm text-muted">
-              {order.address.addressLine}, {order.address.city},{" "}
-              {order.address.state} - {order.address.pincode}
+              {[
+                addressLine,
+                addressLine2,
+                city,
+                stateName,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+
+              {pincode ? ` - ${pincode}` : ""}
+
+              {country ? `, ${country}` : ""}
             </p>
-            <p className="text-sm text-muted">Phone: {order.address.phone}</p>
-            {!canChangeAddress(order) && order.status !== "cancelled" && (
+
+            {phone && (
+              <p className="text-sm text-muted">
+                Phone: {phone}
+              </p>
+            )}
+
+            {!addressLine &&
+              !city &&
+              !stateName &&
+              !pincode && (
+                <p className="text-sm text-muted">
+                  Address details are not available.
+                </p>
+              )}
+
+            {!canChangeAddress(order) && status !== "cancelled" && (
               <p className="mt-3 text-xs text-muted">
                 The address cannot be changed after the order is shipped.
               </p>
@@ -212,25 +375,62 @@ function OrderDetailsPage() {
             <p className="text-sm font-medium text-forest-900">
               {paymentLabel}
             </p>
+
             <p className="text-sm text-muted">
-              {order.paymentMethod === "cod"
+              {paymentMethodValue.toLowerCase() === "cod"
                 ? "Pay in cash on delivery"
-                : "Payment received"}
+                : order.paymentStatus === "SUCCESS"
+                  ? "Payment received"
+                  : `Payment status: ${order.paymentStatus ?? "Not available"}`}
             </p>
-            {order.paymentId && (
+
+            {(order.paymentId ?? order.gatewayPaymentId) && (
               <p className="mt-1 text-xs text-muted">
-                Transaction ID: {order.paymentId}
+                Transaction ID:{" "}
+                {order.paymentId ?? order.gatewayPaymentId}
               </p>
             )}
           </Card>
 
           <Card title="Price details">
-            <SummaryRows summary={order.summary} />
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between gap-3 text-muted">
+                <span>Price ({items.length} item(s))</span>
+                <span className="font-medium text-forest-900">
+                  {formatPrice(subtotal)}
+                </span>
+              </div>
+
+              <div className="flex justify-between gap-3 text-muted">
+                <span>Delivery</span>
+                <span className="font-medium text-forest-900">
+                  {formatPrice(deliveryAmount)}
+                </span>
+              </div>
+
+              {discount > 0 && (
+                <div className="flex justify-between gap-3 text-muted">
+                  <span>Discount</span>
+                  <span className="font-medium text-forest-900">
+                    -{formatPrice(discount)}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex justify-between gap-3 border-t border-line pt-4 text-base font-semibold text-forest-900">
+                <span>Total</span>
+                <span>{formatPrice(total)}</span>
+              </div>
+            </div>
           </Card>
         </div>
       </div>
 
-      <OrderActionModals modal={modal} onClose={closeModal} onDone={reload} />
+      <OrderActionModals
+        modal={modal}
+        onClose={closeModal}
+        onDone={reload}
+      />
     </main>
   );
 }
