@@ -14,15 +14,15 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/api/search")
 @RequiredArgsConstructor
 public class SearchController {
 
     private final SearchService searchService;
 
-    @GetMapping("/search")
+    @GetMapping
     public SearchResponse search(
-            @RequestParam String keyword,
+            @RequestParam(required = false) String keyword,
             @ModelAttribute ProductFilter filter) {
         return searchService.search(keyword, filter);
     }
