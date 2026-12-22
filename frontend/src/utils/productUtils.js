@@ -225,7 +225,6 @@ export const normaliseProduct = (product = {}) => {
 
     petCuts: parsedPetCuts,
 
-    // Highlights
     highlights:
       parsedHighlights.length > 0
         ? parsedHighlights
@@ -235,10 +234,7 @@ export const normaliseProduct = (product = {}) => {
             "Machine washable on a gentle cycle",
           ],
 
-    // Specifications
     specifications,
-
-    // Additional product information
     offerTag: product.offerTag || product.offer_tag || "",
 
     returnPolicy: product.returnPolicy || product.return_policy || "",
