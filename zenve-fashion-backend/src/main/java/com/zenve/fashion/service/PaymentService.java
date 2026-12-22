@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.razorpay.RazorpayClient;
 import com.razorpay.Utils;
 
+import com.zenve.fashion.dto.PaymentResponse;
 import com.zenve.fashion.entity.Order;
 import com.zenve.fashion.entity.Payment;
 
@@ -42,6 +43,11 @@ public class PaymentService {
 
         this.keyId = environment.getProperty("razorpay.key.id");
         this.keySecret = environment.getProperty("razorpay.key.secret");
+
+        if (keyId == null || keySecret == null) {
+            throw new IllegalStateException(
+                    "Razorpay credentials are not configured");
+        }
     }
 
     public String getKeyId() {
@@ -53,7 +59,8 @@ public class PaymentService {
     // =====================================
 
     @Transactional
-    public Payment createPayment(Long orderId) throws Exception {
+    public PaymentResponse createPayment(Long orderId)
+            throws Exception {
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() ->
@@ -70,7 +77,7 @@ public class PaymentService {
         // Convert INR to paise
         int amountInPaise = amount
                 .multiply(BigDecimal.valueOf(100))
-                .setScale(0, RoundingMode.HALF_UP)
+                .setScale(0, RoundingMode.UNNECESSARY)
                 .intValueExact();
 
         // Create Razorpay order
@@ -100,7 +107,18 @@ public class PaymentService {
 
         payment.setPaymentStatus("PENDING");
 
-        return paymentRepository.save(payment);
+        Payment savedPayment =
+                paymentRepository.save(payment);
+
+        // Return payment details to frontend
+        return new PaymentResponse(
+                savedPayment.getPaymentReference(),
+                savedPayment.getGatewayOrderId(),
+                keyId,
+                savedPayment.getAmount(),
+                amountInPaise,
+                "INR"
+        );
     }
 
     // =====================================
@@ -165,7 +183,7 @@ public class PaymentService {
                 razorpayClient.payments.fetch(
                         razorpayPaymentId);
 
-        // Read Razorpay response using get()
+        // Read Razorpay response
         String fetchedOrderId =
                 razorpayPayment.get("order_id");
 
@@ -187,7 +205,7 @@ public class PaymentService {
         // Check amount
         int expectedAmount = payment.getAmount()
                 .multiply(BigDecimal.valueOf(100))
-                .setScale(0, RoundingMode.HALF_UP)
+                .setScale(0, RoundingMode.UNNECESSARY)
                 .intValueExact();
 
         if (fetchedAmount == null ||

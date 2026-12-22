@@ -29,7 +29,7 @@ public record ProductFilter(
         brands = brands == null ? List.of() : brands;
         sizes = sizes == null ? List.of() : sizes;
         colours = colours == null ? List.of() : colours;
-        availableOnly = availableOnly == null || availableOnly;
+        availableOnly = availableOnly != null && availableOnly;
         sort = sort == null || sort.isBlank() ? "featured" : sort;
         page = page == null || page < 1 ? 1 : page;
         size = size == null || size < 1 ? DEFAULT_PAGE_SIZE : size;

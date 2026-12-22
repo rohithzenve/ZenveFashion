@@ -50,9 +50,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     UserDetails details =
                         userDetailsService.loadUserByUsername(email);
 
+                    Long userId = jwtService.extractUserId(token);
+
                     var authentication =
                         new UsernamePasswordAuthenticationToken(
-                            details, null, details.getAuthorities()
+                            userId.toString(),
+                            null,
+                            details.getAuthorities()
                         );
 
                     authentication.setDetails(

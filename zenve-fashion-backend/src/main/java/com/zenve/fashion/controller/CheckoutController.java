@@ -15,7 +15,6 @@ import com.zenve.fashion.service.CheckoutService;
 @RestController
 @RequestMapping("/api/checkout")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:3000")
 public class CheckoutController {
 
     private final CheckoutService checkoutService;

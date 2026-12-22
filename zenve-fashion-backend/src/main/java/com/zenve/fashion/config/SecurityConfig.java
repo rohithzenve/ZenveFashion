@@ -45,7 +45,6 @@ public class SecurityConfig {
             			    "/api/homepage/**",
             			    "/api/addresses/**",
             			    "/api/cart/**",
-            			    "/api/checkout/**",
             			    "/api/coupons/**",
             			    "/api/orders/**",
             			    "/api/payments/**",
@@ -55,6 +54,7 @@ public class SecurityConfig {
             			    "/api/users/**"
             			).permitAll()
             			.requestMatchers("/api/admin/**").hasRole("ADMIN")
+            			.requestMatchers("/api/checkout/**").authenticated()
             			.anyRequest().authenticated()
             )
             .addFilterBefore(

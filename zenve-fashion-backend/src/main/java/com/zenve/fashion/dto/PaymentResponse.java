@@ -1,6 +1,5 @@
+
 package com.zenve.fashion.dto;
-
-
 
 import java.math.BigDecimal;
 
@@ -9,6 +8,6 @@ public record PaymentResponse(
         String razorpayOrderId,
         String keyId,
         BigDecimal amount,
-        String currency,
-        String paymentStatus
+        Integer amountInPaise,
+        String currency
 ) {}

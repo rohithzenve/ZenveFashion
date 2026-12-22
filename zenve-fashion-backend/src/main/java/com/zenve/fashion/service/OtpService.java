@@ -93,7 +93,19 @@ public class OtpService {
         mailSender.send(message);
     }
 
+    
+    
     @Transactional
+    public void resendOtp(String email) throws Exception {
+
+        userRepository.findByEmail(email)
+            .orElseThrow(() ->
+                new RuntimeException("Registered user not found")
+            );
+
+        sendOtp(email);
+    }
+       @Transactional
     public boolean verifyOtp(String email, String otp)
             throws Exception {
 

@@ -22,13 +22,19 @@ const readStoredCart = () => {
 }
 
 const same = (a, b) => String(a ?? '').toLowerCase() === String(b ?? '').toLowerCase()
-const pickVariant = (variants, size) =>
-  variants.find((v) => same(v.size ?? v.humanSize, size)) ?? variants[0]
 
-// backend cart lines come in a few shapes, map them to the line the UI uses
+const pickVariant = (variants, size) => {
+  const list = Array.isArray(variants)
+    ? variants
+    : variants?.items ?? variants?.variants ?? []
+
+  return list.find((v) => same(v.size ?? v.humanSize, size)) ?? list[0]
+}
+
 const fromServer = (row) => {
   const p = row.product ?? {}
   const price = Number(row.mrp ?? p.mrp ?? row.unitPrice ?? row.price ?? p.price ?? 0)
+
   return {
     lineId: `srv-${row.cartItemId ?? row.itemId ?? row.id}`,
     serverItemId: row.cartItemId ?? row.itemId ?? row.id,
@@ -60,21 +66,32 @@ function CartProvider({ children }) {
     try {
       localStorage.setItem(storageKey, JSON.stringify({ items, promoCode }))
     } catch {
-      return
+      // Ignore storage failures.
     }
   }, [items, promoCode])
 
-  // after login, show what is already saved in the backend cart
   useEffect(() => {
     if (!canSync || loadedFor.current === userId) return
     loadedFor.current = userId
+
     getCart(userId)
       .then((data) => {
-        const rows = Array.isArray(data) ? data : data?.items || data?.cartItems || []
+        const rows = Array.isArray(data)
+          ? data
+          : data?.items ?? data?.cartItems ?? []
+
         if (!rows.length) return
+
         setItems((local) => {
           const serverLines = rows.map(fromServer)
-          const extra = local.filter((l) => !serverLines.some((s) => s.productId === l.productId && same(s.size, l.size)))
+          const extra = local.filter(
+            (line) =>
+              !serverLines.some(
+                (serverLine) =>
+                  serverLine.productId === line.productId &&
+                  same(serverLine.size, line.size)
+              )
+          )
           return [...serverLines, ...extra]
         })
       })
@@ -84,43 +101,127 @@ function CartProvider({ children }) {
   const summary = calculateCartSummary(items, promoCode)
 
   const pushToServer = async (line) => {
-    if (!canSync || !line.productId) return
+    console.log('Cart sync debug:', {
+      canSync,
+      isAuthenticated,
+      userId,
+      productId: line.productId,
+    })
+
+    if (!canSync) {
+      console.error('Cart sync disabled:', {
+        isAuthenticated,
+        userId,
+        useMock: API_CONFIG.USE_MOCK,
+      })
+      return
+    }
+
+    if (!line.productId) {
+      console.error('Missing product ID:', line)
+      return
+    }
+
     try {
       const variants = await fetchProductVariants(line.productId)
+      console.log('Product variants:', variants)
+
       const variant = pickVariant(variants, line.size)
       const variantId = variant?.variantId ?? variant?.id
-      if (!variantId) return
-      const saved = await addCartItem(userId, { variantId, quantity: line.quantity })
-      const serverItemId = saved?.cartItemId ?? saved?.itemId ?? saved?.id
-      setItems((prev) => prev.map((i) => (i.lineId === line.lineId ? { ...i, variantId, serverItemId } : i)))
-    } catch (err) {
-      console.warn('Cart sync failed, item kept on this device:', err.message)
+
+      if (!variantId) throw new Error('No valid variant ID found')
+
+      const saved = await addCartItem(userId, {
+        variantId: Number(variantId),
+        quantity: line.quantity,
+      })
+
+      console.log('Backend cart saved:', saved)
+
+      const rows = Array.isArray(saved)
+        ? saved
+        : saved?.items ?? saved?.cartItems ?? []
+
+      const savedLine = rows.find(
+        (row) => Number(row.variantId) === Number(variantId)
+      )
+
+      const serverItemId =
+        savedLine?.cartItemId ??
+        savedLine?.itemId ??
+        savedLine?.id ??
+        saved?.cartItemId ??
+        saved?.itemId ??
+        saved?.id
+
+      setItems((previous) =>
+        previous.map((item) =>
+          item.lineId === line.lineId
+            ? { ...item, variantId, serverItemId }
+            : item
+        )
+      )
+    } catch (error) {
+      console.error(
+        'BACKEND CART SAVE FAILED:',
+        error.response?.data ?? error.message
+      )
     }
   }
 
-  const addItem = (newItem) => {
-    setItems((previous) => {
-      const existingItem = previous.find((item) => item.lineId === newItem.lineId)
-      if (!existingItem) return [...previous, newItem]
-      return previous.map((item) =>
-        item.lineId === newItem.lineId
-          ? { ...item, quantity: Math.min(item.quantity + newItem.quantity, maxQuantity) }
-          : item,
+  const addItem = async (newItem) => {
+    const existingItem = items.find(
+      (item) => item.lineId === newItem.lineId
+    )
+
+    if (existingItem) {
+      const updatedQuantity = Math.min(
+        existingItem.quantity + newItem.quantity,
+        maxQuantity
       )
-    })
-    if (!items.some((i) => i.lineId === newItem.lineId)) pushToServer(newItem)
+
+      setItems((previous) =>
+        previous.map((item) =>
+          item.lineId === newItem.lineId
+            ? { ...item, quantity: updatedQuantity }
+            : item
+        )
+      )
+
+      if (canSync && existingItem.serverItemId) {
+        await updateCartItem(userId, existingItem.serverItemId, updatedQuantity)
+      }
+      return
+    }
+
+    setItems((previous) => [...previous, newItem])
+    await pushToServer(newItem)
   }
 
   const updateQuantity = (lineId, quantity) => {
-    const line = items.find((i) => i.lineId === lineId)
-    setItems((previous) => previous.map((item) => (item.lineId === lineId ? { ...item, quantity } : item)))
-    if (canSync && line?.serverItemId) updateCartItem(userId, line.serverItemId, quantity).catch(() => {})
+    const line = items.find((item) => item.lineId === lineId)
+    setItems((previous) =>
+      previous.map((item) =>
+        item.lineId === lineId ? { ...item, quantity } : item
+      )
+    )
+
+    if (canSync && line?.serverItemId) {
+      updateCartItem(userId, line.serverItemId, quantity).catch((error) =>
+        console.error('Could not update cart item:', error.response?.data ?? error.message)
+      )
+    }
   }
 
   const removeItem = (lineId) => {
-    const line = items.find((i) => i.lineId === lineId)
+    const line = items.find((item) => item.lineId === lineId)
     setItems((previous) => previous.filter((item) => item.lineId !== lineId))
-    if (canSync && line?.serverItemId) removeCartItem(userId, line.serverItemId).catch(() => {})
+
+    if (canSync && line?.serverItemId) {
+      removeCartItem(userId, line.serverItemId).catch((error) =>
+        console.error('Could not remove cart item:', error.response?.data ?? error.message)
+      )
+    }
   }
 
   const clearCart = () => {
@@ -134,7 +235,10 @@ function CartProvider({ children }) {
 
     const { subtotal } = calculateCartSummary(items, '')
     if (subtotal < promo.minOrder) {
-      return { success: false, message: `${promo.code} needs a minimum order of ${formatPrice(promo.minOrder)}` }
+      return {
+        success: false,
+        message: `${promo.code} needs a minimum order of ${formatPrice(promo.minOrder)}`,
+      }
     }
 
     setPromoCode(promo.code)
@@ -143,7 +247,18 @@ function CartProvider({ children }) {
 
   const removePromo = () => setPromoCode('')
 
-  const value = { items, promoCode, summary, itemCount: summary.itemCount, addItem, updateQuantity, removeItem, clearCart, applyPromo, removePromo }
+  const value = {
+    items,
+    promoCode,
+    summary,
+    itemCount: summary.itemCount,
+    addItem,
+    updateQuantity,
+    removeItem,
+    clearCart,
+    applyPromo,
+    removePromo,
+  }
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
