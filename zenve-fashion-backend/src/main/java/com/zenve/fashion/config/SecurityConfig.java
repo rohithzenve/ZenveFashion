@@ -40,7 +40,6 @@ public class SecurityConfig {
             			    "/api/auth/**",
             			    "/oauth2/**",
             			    "/login/**",
-            			    "/api/products/**",
             			    "/api/categories/**",
             			    "/api/homepage/**",
             			    "/api/addresses/**",
@@ -51,6 +50,8 @@ public class SecurityConfig {
             			    "/api/products/**",
             			    "/api/refunds/**",
             			    "/api/store-visits/**",
+                            "/api/search",
+                            "/api/search/**",
             			    "/api/users/**"
             			).permitAll()
             			.requestMatchers("/api/admin/**").hasRole("ADMIN")

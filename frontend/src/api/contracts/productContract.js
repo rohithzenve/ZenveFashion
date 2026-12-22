@@ -29,7 +29,7 @@ const MULTI = ["category", "brands", "sizes", "colours"];
 // the backend wants comma lists (brands=A,B), axios would send brands[]=A by default
 export const buildProductQuery = (query = {}) => {
   const params = {
-    page: query.page ?? 1,
+    page: Math.max(0, (query.page ?? 1) - 1),
     size: query.size ?? 12,
     sort: query.sort ?? "featured",
   };
