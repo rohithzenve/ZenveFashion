@@ -36,27 +36,25 @@ public class SecurityConfig {
                 )
             )
             .authorizeHttpRequests(auth -> auth
-            		.requestMatchers(
-            			    "/api/auth/**",
-            			    "/oauth2/**",
-            			    "/login/**",
-            			    "/api/categories/**",
-            			    "/api/homepage/**",
-            			    "/api/addresses/**",
-            			    "/api/cart/**",
-            			    "/api/coupons/**",
-            			    "/api/orders/**",
-            			    "/api/payments/**",
-            			    "/api/products/**",
-            			    "/api/refunds/**",
-            			    "/api/store-visits/**",
-                            "/api/search",
-                            "/api/search/**",
-            			    "/api/users/**"
-            			).permitAll()
-            			.requestMatchers("/api/admin/**").hasRole("ADMIN")
-            			.requestMatchers("/api/checkout/**").authenticated()
-            			.anyRequest().authenticated()
+            .requestMatchers(
+                "/api/auth/**",
+                "/oauth2/**",
+                "/login/**",
+                "/api/categories/**",
+                "/api/homepage/**",
+                "/api/products/**",
+                "/api/search",
+                "/api/search/**"
+            ).permitAll()
+
+                .requestMatchers("/api/addresses/**").authenticated()
+                .requestMatchers("/api/cart/**").authenticated()
+                .requestMatchers("/api/orders/**").authenticated()
+                .requestMatchers("/api/checkout/**").authenticated()
+
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+                .anyRequest().authenticated()
             )
             .addFilterBefore(
                 jwtAuthFilter,

@@ -30,49 +30,63 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return request.getServletPath().startsWith("/api/auth/");
     }
-    @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain chain)
-            throws ServletException, IOException {
+   
+@Override
+protected void doFilterInternal(
+        HttpServletRequest request,
+        HttpServletResponse response,
+        FilterChain chain)
+        throws ServletException, IOException {
 
-        String header = request.getHeader("Authorization");
+    String header = request.getHeader("Authorization");
 
-        if (header != null && header.startsWith("Bearer ")) {
+    if (header != null && header.startsWith("Bearer ")) {
 
-            String token = header.substring(7);
+        String token = header.substring(7);
 
-            if (jwtService.isTokenValid(token)) {
-                try {
-                    String email = jwtService.extractEmail(token);
-
-                    UserDetails details =
-                        userDetailsService.loadUserByUsername(email);
-
-                    Long userId = jwtService.extractUserId(token);
-
-                    var authentication =
-                        new UsernamePasswordAuthenticationToken(
-                            userId.toString(),
-                            null,
-                            details.getAuthorities()
-                        );
-
-                    authentication.setDetails(
-                        new WebAuthenticationDetailsSource()
-                            .buildDetails(request)
-                    );
-
-                    SecurityContextHolder.getContext()
-                        .setAuthentication(authentication);
-
-                } catch (Exception ignored) {
-                    SecurityContextHolder.clearContext();
-                }
-            }
+        if (!jwtService.isTokenValid(token)) {
+            SecurityContextHolder.clearContext();
+            response.sendError(
+                HttpServletResponse.SC_UNAUTHORIZED,
+                "Invalid or expired access token"
+            );
+            return;
         }
 
-        chain.doFilter(request, response);
+        try {
+            String email = jwtService.extractEmail(token);
+
+            UserDetails details =
+                userDetailsService.loadUserByUsername(email);
+
+            Long userId = jwtService.extractUserId(token);
+
+            var authentication =
+                new UsernamePasswordAuthenticationToken(
+                    userId.toString(),
+                    null,
+                    details.getAuthorities()
+                );
+
+            authentication.setDetails(
+                new WebAuthenticationDetailsSource()
+                    .buildDetails(request)
+            );
+
+            SecurityContextHolder.getContext()
+                .setAuthentication(authentication);
+
+        } catch (Exception ex) {
+            SecurityContextHolder.clearContext();
+            response.sendError(
+                HttpServletResponse.SC_UNAUTHORIZED,
+                "Authentication failed"
+            );
+            return;
+        }
     }
+
+    chain.doFilter(request, response);
+}
+
 }

@@ -32,6 +32,7 @@ function CheckoutPaymentPage() {
     paymentStatus = "pending",
   }) => {
     const order = await placeOrder({
+      user,
       items,
       address: selectedAddress,
       paymentMethod,
