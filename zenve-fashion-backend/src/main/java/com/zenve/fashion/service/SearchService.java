@@ -41,8 +41,14 @@ public class SearchService {
     private final ProductService productService;
 
     public SearchResponse search(String keyword, ProductFilter filter) {
-        String cleanKeyword = validate(keyword);
-        List<Product> matches = findMatches(cleanKeyword, filter, false);
+        String cleanKeyword = keyword == null ? "" : keyword.trim();
+        if (cleanKeyword.length() > MAX_KEYWORD_LENGTH) {
+            throw new InvalidRequestException(
+                    "keyword must be at most " + MAX_KEYWORD_LENGTH + " characters");
+        }
+        List<Product> matches = cleanKeyword.isEmpty()
+                ? productService.getAvailableProducts(filter)
+                : findMatches(cleanKeyword, filter, false);
         PageRequest pageRequest = PageRequest.of(
                 filter.page() - 1,
                 Math.min(filter.size(), MAX_PAGE_SIZE));
