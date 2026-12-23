@@ -7,6 +7,7 @@ import com.zenve.fashion.dto.ProductSummaryResponse;
 import com.zenve.fashion.dto.VariantResponse;
 import com.zenve.fashion.entity.Category;
 import com.zenve.fashion.entity.Product;
+import com.zenve.fashion.entity.ProductVariant;
 import com.zenve.fashion.exceptions.InvalidRequestException;
 import com.zenve.fashion.exceptions.ResourceNotFoundException;
 import com.zenve.fashion.repository.CategoryRepository;
@@ -90,11 +91,20 @@ public class ProductService {
         return ProductDetailResponse.from(findProduct(productId));
     }
 
+
     public List<VariantResponse> getVariants(String productId) {
+
         findProduct(productId);
-        return variantRepository.findByProductIdAndActiveTrue(productId).stream()
+
+        List<ProductVariant> variants =
+                variantRepository.findByProductIdAndActiveTrue(productId);
+        return variants.stream()
                 .map(variant -> VariantResponse.from(
-                        variant, inventoryRepository.availableQuantity(variant.getVariantId())))
+                        variant,
+                        inventoryRepository.availableQuantity(
+                                variant.getVariantId()
+                        )
+                ))
                 .toList();
     }
 

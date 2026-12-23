@@ -5,25 +5,42 @@ import { tokenStorageKey, refreshTokenStorageKey } from "../utils/authStorage";
 const httpClient = axios.create({
   baseURL: API_CONFIG.BASE_URL,
   timeout: API_CONFIG.TIMEOUT,
-  headers: { "Content-Type": "application/json", Accept: "application/json" },
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
 });
 
 let refreshPromise = null;
+
 const clearSession = () => {
   localStorage.removeItem(tokenStorageKey);
   localStorage.removeItem(refreshTokenStorageKey);
   localStorage.removeItem("authUser");
 };
 
-httpClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem(tokenStorageKey);
-  if (token && !config.skipAuth)
-    config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
+httpClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem(tokenStorageKey);
 
+    if (token && !config.skipAuth) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    console.error("API REQUEST ERROR:", error);
+    return Promise.reject(error);
+  },
+);
+
+// Response interceptor
 httpClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    return response;
+  },
+
   async (error) => {
     const original = error.config;
     if (
@@ -37,12 +54,16 @@ httpClient.interceptors.response.use(
     ) {
       return Promise.reject(error);
     }
+
     const refreshToken = localStorage.getItem(refreshTokenStorageKey);
+
     if (!refreshToken) {
       clearSession();
       return Promise.reject(error);
     }
+
     original._retry = true;
+
     try {
       if (!refreshPromise) {
         refreshPromise = axios
@@ -55,13 +76,22 @@ httpClient.interceptors.response.use(
             refreshPromise = null;
           });
       }
+
       const { data } = await refreshPromise;
-      if (!data?.accessToken)
+
+      if (!data?.accessToken) {
         throw new Error("Refresh response did not contain accessToken");
+      }
+
       localStorage.setItem(tokenStorageKey, data.accessToken);
-      if (data.refreshToken)
+
+      if (data.refreshToken) {
         localStorage.setItem(refreshTokenStorageKey, data.refreshToken);
+      }
+
+      original.headers = original.headers || {};
       original.headers.Authorization = `Bearer ${data.accessToken}`;
+
       return httpClient(original);
     } catch (refreshError) {
       clearSession();
@@ -75,13 +105,23 @@ export const getApiError = (
   fallback = "Something went wrong. Please try again.",
 ) => {
   const data = error?.response?.data;
-  if (typeof data === "string" && data.trim()) return data;
+
+  if (typeof data === "string" && data.trim()) {
+    return data;
+  }
+
   if (data?.message) return data.message;
+
   if (data?.error) return data.error;
-  if (data?.errors && typeof data.errors === "object")
+
+  if (data?.errors && typeof data.errors === "object") {
     return Object.values(data.errors).join(", ");
-  if (!error?.response)
+  }
+
+  if (!error?.response) {
     return "Cannot connect to the server. Check the API URL and backend status.";
+  }
+
   return fallback;
 };
 

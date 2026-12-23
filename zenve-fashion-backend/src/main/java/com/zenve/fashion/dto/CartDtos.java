@@ -39,7 +39,9 @@ public final class CartDtos {
             Long petId,
             String petGender,
             String petSize,
-            boolean inStock
+            boolean inStock,
+            String brand,
+            String color
     ) {
     }
 

@@ -154,7 +154,11 @@ public class CartService {
 
     private CartItemResponse toResponse(CartItem item) {
         Product product = findProduct(item.getProductId());
-        String size = variantRepository.findById(item.getVariantId()).map(ProductVariant::getSize).orElse(null);
+
+        String size = variantRepository.findById(item.getVariantId())
+                .map(ProductVariant::getSize)
+                .orElse(null);
+
         return new CartItemResponse(
                 item.getCartItemId(),
                 item.getProductId(),
@@ -164,12 +168,18 @@ public class CartService {
                 size,
                 item.getQuantity(),
                 item.getUnitPrice(),
-                item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())),
+                item.getUnitPrice().multiply(
+                        BigDecimal.valueOf(item.getQuantity())
+                ),
                 item.getOwnerSize(),
                 item.getPetId(),
                 item.getPetGender(),
                 item.getPetSize(),
-                inventoryRepository.availableQuantity(item.getVariantId()) >= item.getQuantity());
+                inventoryRepository.availableQuantity(item.getVariantId())
+                        >= item.getQuantity(),
+                product.getBrand(),
+                product.getColor()
+        );
     }
 
     private Product findProduct(String productId) {

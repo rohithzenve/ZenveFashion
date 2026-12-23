@@ -5,7 +5,7 @@ const baseURL = (
 export const API_CONFIG = Object.freeze({
   BASE_URL: baseURL,
   TIMEOUT: 20000,
-  USE_MOCK: import.meta.env.VITE_USE_MOCK === "false",
+  USE_MOCK: import.meta.env.VITE_USE_MOCK === "true",
 });
 
 export const API = Object.freeze({
@@ -16,7 +16,12 @@ export const API = Object.freeze({
     refresh: "/auth/refresh",
     logout: "/auth/logout",
   },
-  users: { me: "/users/me", deactivate: "/users/deactivate" },
+
+  users: {
+    me: "/users/me",
+    deactivate: "/users/deactivate",
+  },
+
   addresses: {
     list: "/addresses",
     create: "/addresses",
@@ -41,7 +46,12 @@ export const API = Object.freeze({
     list: "/categories",
     products: (slug) => `/categories/${slug}/products`,
   },
-  homepage: { main: "/homepage", banners: "/homepage/banners" },
+
+  homepage: {
+    main: "/homepage",
+    banners: "/homepage/banners",
+  },
+
   cart: {
     root: "/cart",
     summary: "/cart/summary",
@@ -49,15 +59,22 @@ export const API = Object.freeze({
     item: (id) => `/cart/items/${id}`,
     coupon: "/cart/coupon",
   },
-  coupons: { validate: "/coupons/validate", apply: "/coupons/apply" },
+
+  coupons: {
+    validate: "/coupons/validate",
+    apply: "/coupons/apply",
+  },
+
   checkout: {
     preview: "/checkout/preview",
     placeOrder: "/checkout/place-order",
   },
+
   payments: {
     create: (orderId) => `/payments/create/${orderId}`,
     verify: "/payments/verify",
   },
+
   orders: {
     create: "/orders",
     detail: (id) => `/orders/${id}`,
@@ -68,6 +85,7 @@ export const API = Object.freeze({
     tracking: (id) => `/orders/${id}/tracking`,
     refunds: (id) => `/orders/${id}/refunds`,
   },
+
   storeVisits: {
     stores: "/store-visits/stores",
     slots: "/store-visits/available-slots",

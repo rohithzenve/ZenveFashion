@@ -1,83 +1,82 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Check, MapPin, ShieldCheck, Star, Truck } from 'lucide-react'
-import useCart from '../../hooks/useCart'
-import useAddresses from '../../hooks/useAddresses'
-import { fetchProductReviews } from '../../api/reviewApi'
-import { getDeliveryEstimate } from '../../utils/deliveryUtils'
-import { formatPrice, getFinalPrice } from '../../utils/priceUtils'
-import { outlineDarkButton, primaryButton } from '../../utils/uiStyles'
-import OptionSelector from '../common/OptionSelector'
-import QuantityStepper from '../common/QuantityStepper'
-import AddressDrawer from '../address/AddressDrawer'
-import HumanSizeChart from './HumanSizeChart'
-import PetFitFinder from './PetFitFinder'
-import ProductReviewsSection from './ProductReviewsSection'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Check, MapPin, ShieldCheck, Star, Truck } from "lucide-react";
+import useCart from "../../hooks/useCart";
+import useAddresses from "../../hooks/useAddresses";
+import { fetchProductReviews } from "../../api/reviewApi";
+import { getDeliveryEstimate } from "../../utils/deliveryUtils";
+import { formatPrice, getFinalPrice } from "../../utils/priceUtils";
+import { outlineDarkButton, primaryButton } from "../../utils/uiStyles";
+import OptionSelector from "../common/OptionSelector";
+import QuantityStepper from "../common/QuantityStepper";
+import AddressDrawer from "../address/AddressDrawer";
+import HumanSizeChart from "./HumanSizeChart";
+import PetFitFinder from "./PetFitFinder";
+import ProductReviewsSection from "./ProductReviewsSection";
 
-const toOptions = (values) =>
-  values.map((value) => ({ value, label: value }))
+const toOptions = (values) => values.map((value) => ({ value, label: value }));
 
 function ProductInfo({ product }) {
-  const navigate = useNavigate()
-  const { addItem } = useCart()
-  const { selectedAddress } = useAddresses()
-  const colors = product.colors || []
+  const navigate = useNavigate();
+  const { addItem } = useCart();
+  const { selectedAddress } = useAddresses();
+  const colors = product.colors || [];
   const [selectedColor, setSelectedColor] = useState(
-    () => product.color || colors[0]?.name || '',
-  )
-  const [humanSize, setHumanSize] = useState('')
-  const [petSize, setPetSize] = useState('')
-  const [petCut, setPetCut] = useState('')
-  const [quantity, setQuantity] = useState(1)
-  const [errors, setErrors] = useState({})
-  const [isAdded, setIsAdded] = useState(false)
-  const [isAddressDrawerOpen, setIsAddressDrawerOpen] = useState(false)
-  const [localReviewData] = useState(() => fetchProductReviews(product))
+    () => product.color || colors[0]?.name || "",
+  );
+  const [humanSize, setHumanSize] = useState("");
+  const [petSize, setPetSize] = useState("");
+  const [petCut, setPetCut] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [errors, setErrors] = useState({});
+  const [isAdded, setIsAdded] = useState(false);
+  const [isAddressDrawerOpen, setIsAddressDrawerOpen] = useState(false);
+  const [localReviewData] = useState(() => fetchProductReviews(product));
 
   const reviewData = product.ratingSummary
     ? { reviews: localReviewData.reviews, summary: product.ratingSummary }
-    : localReviewData
+    : localReviewData;
 
-  const hasDiscount = product.discountPercent > 0
-  const deliveryEstimate = getDeliveryEstimate(selectedAddress?.pincode)
+  const hasDiscount = product.discountPercent > 0;
+  const deliveryEstimate = getDeliveryEstimate(selectedAddress?.pincode);
   const petCutOptions = product.petCuts.map((cut) => ({
     value: cut,
-    label: `${cut === 'male' ? 'Male' : 'Female'} ${product.petType}`,
-  }))
+    label: `${cut === "male" ? "Male" : "Female"} ${product.petType}`,
+  }));
 
   const selectOption = (setter, errorKey) => (value) => {
-    setter(value)
-    setIsAdded(false)
-    setErrors((previous) => ({ ...previous, [errorKey]: '' }))
-  }
+    setter(value);
+    setIsAdded(false);
+    setErrors((previous) => ({ ...previous, [errorKey]: "" }));
+  };
 
   const handleQuantityChange = (value) => {
-    setQuantity(value)
-    setIsAdded(false)
-  }
+    setQuantity(value);
+    setIsAdded(false);
+  };
 
   const validateSelection = () => {
-    const nextErrors = {}
+    const nextErrors = {};
 
     if (colors.length > 0 && !selectedColor) {
-      nextErrors.color = 'Select a colour'
+      nextErrors.color = "Select a colour";
     }
     if (product.humanSizes.length > 0 && !humanSize) {
-      nextErrors.humanSize = 'Select a size'
+      nextErrors.humanSize = "Select a size";
     }
     if (product.petSizes.length > 0 && !petSize) {
-      nextErrors.petSize = 'Select a pet size'
+      nextErrors.petSize = "Select a pet size";
     }
     if (product.petCuts.length > 0 && !petCut) {
-      nextErrors.petCut = 'Select a pet cut'
+      nextErrors.petCut = "Select a pet cut";
     }
 
-    setErrors(nextErrors)
-    return Object.keys(nextErrors).length === 0
-  }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
 
   const buildCartItem = () => ({
-    lineId: [product.id, selectedColor, humanSize, petSize, petCut].join('-'),
+    lineId: [product.id, selectedColor, humanSize, petSize, petCut].join("-"),
     productId: product.id,
     name: product.name,
     brand: product.brand,
@@ -88,23 +87,34 @@ function ProductInfo({ product }) {
     color: selectedColor,
     size: humanSize,
     petSize,
-    petType: product.petType || '',
+    petType: product.petType || "",
     petCut,
-  })
+  });
 
-  const handleAddToBag = () => {
-    if (!validateSelection()) return
+  const handleAddToBag = async () => {
+    if (!validateSelection()) {
+      return;
+    }
 
-    addItem(buildCartItem())
-    setIsAdded(true)
-  }
+    const cartItem = buildCartItem();
+    try {
+      await addItem(cartItem);
+      setIsAdded(true);
+    } catch (error) {
+      setIsAdded(false);
+    }
+  };
 
-  const handleBuyNow = () => {
-    if (!validateSelection()) return
+  const handleBuyNow = async () => {
+    if (!validateSelection()) return;
 
-    addItem(buildCartItem())
-    navigate('/bag')
-  }
+    try {
+      await addItem(buildCartItem());
+      navigate("/bag");
+    } catch (error) {
+      console.error("Buy Now failed:", error);
+    }
+  };
 
   return (
     <div>
@@ -171,25 +181,25 @@ function ProductInfo({ product }) {
         {colors.length > 0 && (
           <div>
             <p className="mb-2.5 text-sm font-medium text-forest-900">
-              Colour:{' '}
+              Colour:{" "}
               <span className="font-semibold text-forest-900">
                 {selectedColor}
               </span>
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {colors.map((colorItem) => {
-                const isSelected = selectedColor === colorItem.name
+                const isSelected = selectedColor === colorItem.name;
                 return (
                   <button
                     key={colorItem.name}
                     type="button"
                     onClick={() =>
-                      selectOption(setSelectedColor, 'color')(colorItem.name)
+                      selectOption(setSelectedColor, "color")(colorItem.name)
                     }
                     className={`flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs font-medium transition ${
                       isSelected
-                        ? 'border-forest-900 bg-ivory text-forest-900'
-                        : 'border-line bg-white text-muted hover:border-forest-900'
+                        ? "border-forest-900 bg-ivory text-forest-900"
+                        : "border-line bg-white text-muted hover:border-forest-900"
                     }`}
                   >
                     <span
@@ -198,7 +208,7 @@ function ProductInfo({ product }) {
                     />
                     <span>{colorItem.name}</span>
                   </button>
-                )
+                );
               })}
             </div>
             {errors.color && (
@@ -213,7 +223,7 @@ function ProductInfo({ product }) {
               label="Size"
               options={toOptions(product.humanSizes)}
               selectedValue={humanSize}
-              onChange={selectOption(setHumanSize, 'humanSize')}
+              onChange={selectOption(setHumanSize, "humanSize")}
               errorMessage={errors.humanSize}
             />
             <HumanSizeChart
@@ -229,13 +239,13 @@ function ProductInfo({ product }) {
               label="Pet size"
               options={toOptions(product.petSizes)}
               selectedValue={petSize}
-              onChange={selectOption(setPetSize, 'petSize')}
+              onChange={selectOption(setPetSize, "petSize")}
               errorMessage={errors.petSize}
             />
             <PetFitFinder
               availableSizes={product.petSizes}
               selectedSize={petSize}
-              onUseSize={selectOption(setPetSize, 'petSize')}
+              onUseSize={selectOption(setPetSize, "petSize")}
             />
           </div>
         )}
@@ -245,7 +255,7 @@ function ProductInfo({ product }) {
             label="Pet cut"
             options={petCutOptions}
             selectedValue={petCut}
-            onChange={selectOption(setPetCut, 'petCut')}
+            onChange={selectOption(setPetCut, "petCut")}
             errorMessage={errors.petCut}
           />
         )}
@@ -294,7 +304,7 @@ function ProductInfo({ product }) {
             <p className="text-sm font-medium text-forest-900">
               {selectedAddress
                 ? `Deliver to ${selectedAddress.fullName} — ${selectedAddress.city}, ${selectedAddress.pincode}`
-                : 'Select delivery location'}
+                : "Select delivery location"}
             </p>
             <p className="mt-1 text-xs text-emerald-700">
               Estimated delivery by {deliveryEstimate.formattedDate}
@@ -310,17 +320,17 @@ function ProductInfo({ product }) {
         <p className="flex items-center gap-3 text-forest-900">
           <Truck size={18} className="text-gold-400" />
           {product.freeDelivery
-            ? 'Free delivery on this item'
-            : 'Complimentary delivery above ₹3,000'}
+            ? "Free delivery on this item"
+            : "Complimentary delivery above ₹3,000"}
         </p>
         {product.sellerName && (
           <p className="text-xs text-muted">
-            Sold by{' '}
+            Sold by{" "}
             <span className="font-medium text-forest-900">
               {product.sellerName}
             </span>
-            {product.sellerRating ? ` · ${product.sellerRating} ★ Seller` : ''}
-            {product.codAvailable ? ' · Cash on Delivery available' : ''}
+            {product.sellerRating ? ` · ${product.sellerRating} ★ Seller` : ""}
+            {product.codAvailable ? " · Cash on Delivery available" : ""}
           </p>
         )}
         <ul className="space-y-2">
@@ -360,7 +370,7 @@ function ProductInfo({ product }) {
         <AddressDrawer onClose={() => setIsAddressDrawerOpen(false)} />
       )}
     </div>
-  )
+  );
 }
 
-export default ProductInfo
+export default ProductInfo;
