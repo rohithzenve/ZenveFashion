@@ -34,11 +34,6 @@ public class JwtService {
         );
     }
 
-    /**
-     * Creates an access token for a persisted user.  The user id is kept as
-     * the subject for callers that need it, while the email is also included
-     * for authentication by JwtAuthFilter.
-     */
     public String generateAccessToken(User user) {
 
         return Jwts.builder()
@@ -53,7 +48,6 @@ public class JwtService {
             .compact();
     }
 
-    /** Generates an access token when only the customer's email is available. */
     public String generateAccessToken(String email) {
         return buildEmailToken(email, accessExpiration);
     }

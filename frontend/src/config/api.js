@@ -8,7 +8,6 @@ export const API_CONFIG = Object.freeze({
   USE_MOCK: import.meta.env.VITE_USE_MOCK === "false",
 });
 
-// Paths mirror the Spring Boot controllers in backend_zenvefashion.
 export const API = Object.freeze({
   auth: {
     register: "/auth/register",
