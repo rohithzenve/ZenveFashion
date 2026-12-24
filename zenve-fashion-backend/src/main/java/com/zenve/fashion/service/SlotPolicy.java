@@ -1,9 +1,7 @@
 package com.zenve.fashion.service;
-
 import java.time.LocalDateTime;
-
+import java.time.LocalTime;
 public final class SlotPolicy {
-
     private SlotPolicy() {
     }
 
@@ -23,6 +21,11 @@ public final class SlotPolicy {
             return "This slot is fully booked.";
         }
         return null;
+    }
+
+    public static boolean isWithinOpeningHours(
+            LocalTime start, LocalTime end, LocalTime opening, LocalTime closing) {
+        return !start.isBefore(opening) && !end.isAfter(closing);
     }
 
     public static int seatsLeft(int currentBookings, int maximumBookings) {
