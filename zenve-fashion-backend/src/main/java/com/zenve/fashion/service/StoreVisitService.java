@@ -52,7 +52,7 @@ public class StoreVisitService {
 
     @Transactional(readOnly = true)
     public List<SlotResponse> getAvailableSlots(Long storeId, LocalDate date) {
-        findActiveStore(storeId);
+        Store store = findActiveStore(storeId);
         LocalDate today = LocalDate.now();
         LocalDate from = today;
         LocalDate to = today.plusDays(DEFAULT_DAYS_AHEAD);
@@ -67,6 +67,8 @@ public class StoreVisitService {
         return slotRepository
                 .findByStoreIdAndVisitDateBetweenAndAvailableTrueOrderByVisitDateAscStartTimeAsc(storeId, from, to)
                 .stream()
+                .filter(slot -> SlotPolicy.isWithinOpeningHours(slot.getStartTime(), slot.getEndTime(),
+                        store.getOpeningTime(), store.getClosingTime()))
                 .filter(slot -> SlotPolicy.findProblem(true, slot.getCurrentBookings(),
                         slot.getMaximumBookings(), startOf(slot), now) == null)
                 .map(SlotResponse::from)
@@ -82,7 +84,7 @@ public class StoreVisitService {
         if (!slot.getStoreId().equals(store.getStoreId())) {
             throw new InvalidRequestException("This slot does not belong to the selected store");
         }
-        checkSlot(slot);
+        checkSlot(slot, store);
         checkNotBookedAlready(userId, slot.getSlotId());
 
         StoreVisitBooking booking = new StoreVisitBooking();
@@ -166,7 +168,7 @@ public class StoreVisitService {
         if (!newSlot.getStoreId().equals(booking.getStoreId())) {
             throw new InvalidRequestException("Choose a slot of the same store");
         }
-        checkSlot(newSlot);
+        checkSlot(newSlot, findActiveStore(booking.getStoreId()));
         checkNotBookedAlready(userId, newSlotId);
 
         releaseSeat(oldSlot);
@@ -181,7 +183,12 @@ public class StoreVisitService {
         slotRepository.save(slot);
     }
 
-    private void checkSlot(StoreVisitSlot slot) {
+    private void checkSlot(StoreVisitSlot slot, Store store) {
+        if (!SlotPolicy.isWithinOpeningHours(slot.getStartTime(), slot.getEndTime(),
+                store.getOpeningTime(), store.getClosingTime())) {
+            throw new InvalidRequestException("The store is open only from "
+                    + store.getOpeningTime() + " to " + store.getClosingTime());
+        }
         String problem = SlotPolicy.findProblem(
                 Boolean.TRUE.equals(slot.getAvailable()),
                 slot.getCurrentBookings(),
