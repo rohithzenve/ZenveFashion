@@ -106,6 +106,12 @@ public class Product {
     private Integer estimatedDeliveryDays;
     private Boolean codAvailable;
     private String returnPolicy;
+    @Column(name = "season")
     private String season;
+
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 }
