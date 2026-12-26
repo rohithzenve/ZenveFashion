@@ -1,4 +1,3 @@
-
 package com.zenve.fashion.entity;
 
 import jakarta.persistence.Entity;
