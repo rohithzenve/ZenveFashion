@@ -1,5 +1,48 @@
 # Zenve Fashion – E-commerce Platform
 
+# 0. Project Execution – Run Commands
+
+The following commands are used to start the Zenve Fashion E-commerce Platform after completing the initial software installation and configuration.
+
+## 0.1 Frontend – React + Vite
+
+Open Terminal 1:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend URL: `http://localhost:5173`
+
+## 0.2 Backend – Java + Spring Boot + Maven
+
+Open Terminal 2:
+
+```bash
+mvn spring-boot:run
+```
+Backend URL: `http://localhost:8080`
+
+## 0.3 Database – MySQL
+
+Ensure MySQL Server is running.
+
+Verify database credentials and connection settings in the backend configuration before starting Spring Boot.
+
+
+## 0.4 Local Development – Quick Reference
+
+| Component | Command | Port |
+|---|---|---|
+| Frontend | `npm run dev` | 5173 |
+| Backend | `mvn spring-boot:run` | 8080 |
+| MySQL | Start MySQL service | 3306 |
+| Nginx | `sudo systemctl start nginx` | 80 |
+
+**Important:** Run frontend and backend in separate terminals. Ensure MySQL is running before starting the backend. Nginx is required only for the configured deployment environment, not normal local development.
+
 
 ## 1. Project Overview
 
