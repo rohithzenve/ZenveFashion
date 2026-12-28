@@ -1,131 +1,209 @@
-import { Link } from 'react-router-dom'
-import { formatPrice } from '../../utils/priceUtils'
+import { Link } from "react-router-dom";
+import { ArrowUpRight, MapPin, CalendarDays, Package } from "lucide-react";
+import { formatPrice } from "../../utils/priceUtils";
 import {
   canCancelOrder,
   canChangeAddress,
   formatOrderDate,
   getStatusSummary,
-} from '../../utils/orderUtils'
-import OrderItemRow from './OrderItemRow'
-import OrderStatusBadge from './OrderStatusBadge'
-import { smallGoldButton, smallOutlineButton } from './orderButtonStyles'
-
-function HeaderField({ label, value }) {
-  return (
-    <div>
-      <p className="text-[11px] uppercase tracking-wider text-muted">{label}</p>
-      <p className="font-medium text-forest-900">{value ?? '—'}</p>
-    </div>
-  )
-}
+} from "../../utils/orderUtils";
+import OrderItemRow from "./OrderItemRow";
+import OrderStatusBadge from "./OrderStatusBadge";
+import { smallGoldButton, smallOutlineButton } from "./orderButtonStyles";
 
 function OrderCard({ order, onAction }) {
-  if (!order) return null
+  if (!order) return null;
 
-  const orderId = order.orderId ?? order.orderNumber ?? order.id
-  const status = String(order.status ?? order.orderStatus ?? '').toLowerCase()
-  const isTrackable = status !== 'delivered' && status !== 'cancelled'
+  const orderId = order.orderId ?? order.orderNumber ?? order.id;
 
-  const summary = order.summary ?? {}
+  const status = String(order.status ?? order.orderStatus ?? "").toLowerCase();
+
+  const isDelivered = status === "delivered";
+  const isCancelled = status === "cancelled";
+  const isTrackable = !isDelivered && !isCancelled;
+
+  const summary = order.summary ?? {};
+
   const total =
     summary.total ??
     summary.totalAmount ??
     order.totalAmount ??
     order.total ??
-    0
+    0;
 
-  const address = order.address ?? order.shippingAddress ?? {}
+  const address = order.address ?? order.shippingAddress ?? {};
+
   const shipTo =
-    address.fullName ??
-    address.customerName ??
-    order.customerName ??
-    '—'
+    address.fullName ?? address.customerName ?? order.customerName ?? "—";
 
   const items = Array.isArray(order.items)
     ? order.items
     : Array.isArray(order.orderItems)
       ? order.orderItems
-      : []
+      : [];
 
-  const placedAt = order.placedAt ?? order.createdAt ?? order.orderDate
+  const placedAt = order.placedAt ?? order.createdAt ?? order.orderDate;
+
+  const itemCount = items.reduce(
+    (count, item) => count + Number(item.quantity ?? 1),
+    0,
+  );
 
   return (
-    <article className="border border-line bg-white">
-      <div className="flex flex-wrap items-center gap-x-10 gap-y-3 border-b border-line bg-ivory px-5 py-4 text-sm">
-        <HeaderField
-          label="Order placed"
-          value={placedAt ? formatOrderDate(placedAt) : '—'}
-        />
-        <HeaderField label="Total" value={formatPrice(Number(total) || 0)} />
-        <HeaderField label="Ship to" value={shipTo} />
-        <HeaderField label="Order ID" value={orderId ?? '—'} />
+    <article className="group overflow-hidden rounded-sm border border-line bg-white transition-colors duration-300 hover:border-forest-900/30">
+      {/* Order Header */}
+      <div className="bg-[#F7F6F0] px-5 py-4 md:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+            <div>
+              <div className="mb-1 flex items-center gap-1.5 text-muted">
+                <CalendarDays size={13} />
+                <p className="text-[10px] font-medium uppercase tracking-[0.14em]">
+                  Order date
+                </p>
+              </div>
+              <p className="text-sm font-medium text-forest-900">
+                {placedAt ? formatOrderDate(placedAt) : "—"}
+              </p>
+            </div>
 
-        {orderId != null && (
-          <Link
-            to={`/orders/${orderId}`}
-            className="ml-auto text-sm font-medium text-forest-900 underline"
-          >
-            View order details
-          </Link>
-        )}
+            <div>
+              <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
+                Order total
+              </p>
+              <p className="text-sm font-semibold text-forest-900">
+                {formatPrice(Number(total) || 0)}
+              </p>
+            </div>
+
+            <div>
+              <div className="mb-1 flex items-center gap-1.5 text-muted">
+                <MapPin size={13} />
+                <p className="text-[10px] font-medium uppercase tracking-[0.14em]">
+                  Ship to
+                </p>
+              </div>
+              <p className="truncate text-sm font-medium text-forest-900">
+                {shipTo}
+              </p>
+            </div>
+
+            <div>
+              <div className="mb-1 flex items-center gap-1.5 text-muted">
+                <Package size={13} />
+                <p className="text-[10px] font-medium uppercase tracking-[0.14em]">
+                  Order number
+                </p>
+              </div>
+              <p className="truncate text-sm font-medium text-forest-900">
+                {orderId ?? "—"}
+              </p>
+            </div>
+          </div>
+
+          {orderId != null && (
+            <Link
+              to={`/orders/${orderId}`}
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-forest-900 transition hover:text-gold-600"
+            >
+              Details
+              <ArrowUpRight size={14} />
+            </Link>
+          )}
+        </div>
       </div>
 
-      <div className="grid gap-6 p-5 md:grid-cols-[1fr_200px]">
-        <div>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+      {/* Order Content */}
+      <div className="p-5 md:p-6">
+        {/* Status */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <OrderStatusBadge order={order} />
-            <span className="text-sm text-forest-900">
+
+            <span className="text-sm text-muted">
               {getStatusSummary(order)}
             </span>
           </div>
 
-          {items.length > 0 ? (
-            <ul className="divide-y divide-line">
-              {items.map((item, index) => (
-                <OrderItemRow
-                  key={item.itemId ?? item.orderItemId ?? `${item.productId ?? 'item'}-${index}`}
-                  order={order}
-                  item={item}
-                  onAction={onAction}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted">No item details available.</p>
-          )}
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
+            {itemCount} {itemCount === 1 ? "item" : "items"}
+          </span>
         </div>
 
-        <div className="flex flex-col items-stretch gap-2 md:items-end">
-          {isTrackable && orderId != null && (
-            <Link
-              to={`/orders/${orderId}#tracking`}
-              className={`${smallGoldButton} justify-center`}
-            >
-              Track order
-            </Link>
-          )}
-          {canChangeAddress(order) && (
-            <button
-              type="button"
-              onClick={() => onAction?.('address', order)}
-              className={`${smallOutlineButton} justify-center`}
-            >
-              Change address
-            </button>
-          )}
-          {canCancelOrder(order) && (
-            <button
-              type="button"
-              onClick={() => onAction?.('cancel', order)}
-              className={`${smallOutlineButton} justify-center`}
-            >
-              Cancel order
-            </button>
-          )}
+        {/* Products */}
+        {items.length > 0 ? (
+          <ul className="divide-y divide-line">
+            {items.map((item, index) => (
+              <OrderItemRow
+                key={
+                  item.itemId ??
+                  item.orderItemId ??
+                  `${item.productId ?? "item"}-${index}`
+                }
+                order={order}
+                item={item}
+                onAction={onAction}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="py-5 text-sm text-muted">No item details available.</p>
+        )}
+
+        {/* Actions */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+          <div className="text-xs text-muted">
+            {isCancelled
+              ? "This order has been cancelled."
+              : isDelivered
+                ? "Thank you for shopping with Zenve."
+                : getStatusSummary(order)}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {canChangeAddress(order) && (
+              <button
+                type="button"
+                onClick={() => onAction?.("address", order)}
+                className={`${smallOutlineButton} justify-center`}
+              >
+                Change address
+              </button>
+            )}
+
+            {canCancelOrder(order) && (
+              <button
+                type="button"
+                onClick={() => onAction?.("cancel", order)}
+                className={`${smallOutlineButton} justify-center`}
+              >
+                Cancel order
+              </button>
+            )}
+
+            {isTrackable && orderId != null && (
+              <Link
+                to={`/orders/${orderId}#tracking`}
+                className={`${smallGoldButton} justify-center`}
+              >
+                Track order
+                <ArrowUpRight size={14} />
+              </Link>
+            )}
+
+            {isDelivered && orderId != null && (
+              <Link
+                to={`/orders/${orderId}`}
+                className={`${smallOutlineButton} justify-center`}
+              >
+                View order
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </article>
-  )
+  );
 }
 
-export default OrderCard
+export default OrderCard;

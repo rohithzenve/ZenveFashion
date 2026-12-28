@@ -1,11 +1,16 @@
+import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+
 import useAuth from "../hooks/useAuth";
 import usePets from "../hooks/usePets";
+
 import PetsPanel from "../components/account/PetsPanel";
 import OrdersPanel from "../components/account/OrdersPanel";
 import AddressesPanel from "../components/account/AddressesPanel";
+import ProfilePanel from "../components/account/ProfilePanel";
 
 const tabs = [
+  { id: "profile", label: "My profile" },
   { id: "pets", label: "My pets" },
   { id: "orders", label: "Orders" },
   { id: "addresses", label: "Addresses" },
@@ -14,74 +19,109 @@ const tabs = [
 function AccountPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
   const { user, isAuthenticated, logout } = useAuth();
-  const { pets, addPet, removePet } = usePets(user?.userId ?? user?.id);
+  const [updatedUser, setUpdatedUser] = useState(null);
 
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  const currentUser = updatedUser ? { ...user, ...updatedUser } : user;
 
-  const requested = searchParams.get("tab");
-  const tab = tabs.some((t) => t.id === requested) ? requested : "pets";
+  const { pets, addPet, removePet } = usePets(
+    currentUser?.userId ?? currentUser?.id,
+  );
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const requestedTab = searchParams.get("tab");
+  const activeTab = tabs.some((tab) => tab.id === requestedTab)
+    ? requestedTab
+    : "profile";
 
   const handleLogout = () => {
     logout();
     navigate("/login", { replace: true });
   };
 
-  const rowClass = (active) =>
-    `block w-full whitespace-nowrap border-b py-3.5 text-left text-[17px] transition ${
-      active
-        ? "border-gold-400 font-semibold text-forest-950"
-        : "border-line text-muted hover:text-forest-900"
-    }`;
-
   return (
-    <main className="mx-auto grid max-w-[1280px] gap-8 px-4 py-12 md:px-14 md:py-16 lg:grid-cols-[300px_1fr] lg:gap-20">
-      <aside>
-        <h2 className="font-display text-[34px] leading-tight text-forest-900">
-          {user.fullName || "My account"}
-        </h2>
-        <p className="mb-6 mt-1 text-sm text-muted">
-          {user.email} · verified{user.phone ? ` · ${user.phone}` : ""}
-        </p>
+    <main className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-16">
+        <aside className="min-w-0 lg:sticky lg:top-8">
+          <div className="mb-6 border-b border-[#e8e3d9] pb-6">
+            <h2 className="break-words font-display text-3xl leading-tight text-[#193d31]">
+              {currentUser?.fullName || "My account"}
+            </h2>
 
-        <nav
-          aria-label="Account"
-          className="flex gap-6 overflow-x-auto lg:block"
-        >
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              aria-current={tab === t.id ? "page" : undefined}
-              onClick={() => setSearchParams({ tab: t.id })}
-              className={rowClass(tab === t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={handleLogout}
-            className={rowClass(false)}
+            <div className="mt-3 space-y-1 text-sm text-[#77766d]">
+              <p className="break-all">{currentUser?.email}</p>
+              {currentUser?.phone && (
+                <p className="tabular-nums">{currentUser.phone}</p>
+              )}
+            </div>
+          </div>
+
+          <nav
+            aria-label="Account navigation"
+            className="flex gap-2 overflow-x-auto pb-2 lg:block lg:overflow-visible lg:pb-0"
           >
-            Sign out
-          </button>
-        </nav>
-      </aside>
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
 
-      <div className="min-w-0">
-        {tab === "pets" && (
-          <PetsPanel pets={pets} onAdd={addPet} onRemove={removePet} />
-        )}
-        {tab === "orders" && (
-          <section>
-            <h1 className="mb-6 font-display text-5xl font-medium text-forest-900 md:text-[64px]">
-              Orders
-            </h1>
-            <OrdersPanel />
-          </section>
-        )}
-        {tab === "addresses" && <AddressesPanel />}
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setSearchParams({ tab: tab.id })}
+                  className={`
+                    shrink-0 whitespace-nowrap border-b-2 px-3 py-3
+                    text-left text-sm transition-colors
+                    lg:block lg:w-full lg:border-b lg:px-0
+                    ${
+                      active
+                        ? "border-[#b99a68] font-semibold text-[#193d31]"
+                        : "border-transparent text-[#77766d] hover:text-[#193d31] lg:border-[#e8e3d9]"
+                    }
+                  `}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="shrink-0 whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-left text-sm text-[#77766d] hover:text-[#a34c42] lg:block lg:w-full lg:border-b lg:border-[#e8e3d9] lg:px-0"
+            >
+              Sign out
+            </button>
+          </nav>
+        </aside>
+
+        <div className="min-w-0">
+          {activeTab === "profile" && (
+            <ProfilePanel
+              user={currentUser}
+              onProfileUpdated={setUpdatedUser}
+            />
+          )}
+
+          {activeTab === "pets" && (
+            <PetsPanel pets={pets} onAdd={addPet} onRemove={removePet} />
+          )}
+
+          {activeTab === "orders" && (
+            <section>
+              <h1 className="mb-6 font-display text-4xl font-medium text-[#193d31] md:text-5xl">
+                Your orders.
+              </h1>
+              <OrdersPanel />
+            </section>
+          )}
+
+          {activeTab === "addresses" && <AddressesPanel />}
+        </div>
       </div>
     </main>
   );

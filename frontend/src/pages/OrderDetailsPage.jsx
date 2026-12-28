@@ -22,10 +22,7 @@ import { smallOutlineButton } from "../components/orders/orderButtonStyles";
 
 function Card({ id, title, action, children }) {
   return (
-    <section
-      id={id}
-      className="scroll-mt-44 border border-line bg-white p-5"
-    >
+    <section id={id} className="scroll-mt-44 border border-line bg-white p-5">
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 className="font-display text-2xl font-semibold text-forest-900">
           {title}
@@ -39,8 +36,7 @@ function Card({ id, title, action, children }) {
 
 function OrderDetailsPage() {
   const { orderId } = useParams();
-  const { order, isLoading, errorMessage, reload } =
-    useOrderDetail(orderId);
+  const { order, isLoading, errorMessage, reload } = useOrderDetail(orderId);
 
   const [modal, setModal] = useState(null);
 
@@ -72,7 +68,6 @@ function OrderDetailsPage() {
     );
   }
 
-  // Backend order items
   const items = Array.isArray(order.items)
     ? order.items
     : Array.isArray(order.orderItems)
@@ -95,8 +90,7 @@ function OrderDetailsPage() {
     order.addressLine1 ??
     "";
 
-  const addressLine2 =
-    address.addressLine2 ?? order.addressLine2 ?? "";
+  const addressLine2 = address.addressLine2 ?? order.addressLine2 ?? "";
 
   const city = address.city ?? order.city ?? "";
   const stateName = address.state ?? order.state ?? "";
@@ -110,18 +104,13 @@ function OrderDetailsPage() {
 
   const country = address.country ?? order.country ?? "";
 
-  const phone =
-    address.phone ??
-    order.customerPhone ??
-    "";
+  const phone = address.phone ?? order.customerPhone ?? "";
 
-  // Backend sends monetary fields directly on the order
   const subtotal = Number(order.subtotal ?? 0);
   const deliveryAmount = Number(order.shippingAmount ?? 0);
   const discount = Number(order.discountAmount ?? 0);
   const total = Number(order.totalAmount ?? 0);
 
-  // Delivery dates are optional in the current API response
   const delivery = order.estimatedDelivery ?? {};
 
   const deliveryFrom =
@@ -137,20 +126,16 @@ function OrderDetailsPage() {
     order.estimated_delivery_date ??
     null;
 
-  const orderNumber =
-    order.orderNumber ?? order.orderId ?? order.id ?? orderId;
+  const orderNumber = order.orderNumber ?? order.orderId ?? order.id ?? orderId;
 
-  const status = String(
-    order.status ?? order.orderStatus ?? ""
-  ).toLowerCase();
+  const status = String(order.status ?? order.orderStatus ?? "").toLowerCase();
 
-  const paymentMethodValue =
-    order.paymentMethod ?? order.payment_method ?? "";
+  const paymentMethodValue = order.paymentMethod ?? order.payment_method ?? "";
 
   const paymentMethod = paymentMethods.find(
     (option) =>
       String(option.value).toLowerCase() ===
-      String(paymentMethodValue).toLowerCase()
+      String(paymentMethodValue).toLowerCase(),
   );
 
   const paymentLabel =
@@ -160,14 +145,9 @@ function OrderDetailsPage() {
         ? paymentMethod.label
         : paymentMethodValue || "Not specified";
 
-  const isTrackable =
-    status !== "delivered" && status !== "cancelled";
+  const isTrackable = status !== "delivered" && status !== "cancelled";
 
-  const placedAt =
-    order.placedAt ??
-    order.createdAt ??
-    order.orderDate ??
-    null;
+  const placedAt = order.placedAt ?? order.createdAt ?? order.orderDate ?? null;
 
   const handleAction = (type, item = null) => {
     setModal({ type, order, item });
@@ -286,9 +266,7 @@ function OrderDetailsPage() {
                         item.name ??
                         item.productName ??
                         "Product",
-                      price: Number(
-                        item.unitPrice ?? item.price ?? 0
-                      ),
+                      price: Number(item.unitPrice ?? item.price ?? 0),
                       quantity: Number(item.quantity ?? 1),
                     }}
                     onAction={handleAction}
@@ -304,13 +282,12 @@ function OrderDetailsPage() {
 
           {order.refund && (
             <div className="border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-              Refund of{" "}
-              {formatPrice(Number(order.refund.amount) || 0)}{" "}
-              has been initiated to the{" "}
+              Refund of {formatPrice(Number(order.refund.amount) || 0)} has been
+              initiated to the{" "}
               {String(
-                order.refund.method ?? "original payment method"
-              ).toLowerCase()}.
-              It usually takes 5 to 7 business days to reflect.
+                order.refund.method ?? "original payment method",
+              ).toLowerCase()}
+              . It usually takes 5 to 7 business days to reflect.
             </div>
           )}
         </div>
@@ -335,12 +312,7 @@ function OrderDetailsPage() {
             </p>
 
             <p className="text-sm text-muted">
-              {[
-                addressLine,
-                addressLine2,
-                city,
-                stateName,
-              ]
+              {[addressLine, addressLine2, city, stateName]
                 .filter(Boolean)
                 .join(", ")}
 
@@ -349,20 +321,13 @@ function OrderDetailsPage() {
               {country ? `, ${country}` : ""}
             </p>
 
-            {phone && (
+            {phone && <p className="text-sm text-muted">Phone: {phone}</p>}
+
+            {!addressLine && !city && !stateName && !pincode && (
               <p className="text-sm text-muted">
-                Phone: {phone}
+                Address details are not available.
               </p>
             )}
-
-            {!addressLine &&
-              !city &&
-              !stateName &&
-              !pincode && (
-                <p className="text-sm text-muted">
-                  Address details are not available.
-                </p>
-              )}
 
             {!canChangeAddress(order) && status !== "cancelled" && (
               <p className="mt-3 text-xs text-muted">
@@ -386,8 +351,7 @@ function OrderDetailsPage() {
 
             {(order.paymentId ?? order.gatewayPaymentId) && (
               <p className="mt-1 text-xs text-muted">
-                Transaction ID:{" "}
-                {order.paymentId ?? order.gatewayPaymentId}
+                Transaction ID: {order.paymentId ?? order.gatewayPaymentId}
               </p>
             )}
           </Card>
@@ -426,11 +390,7 @@ function OrderDetailsPage() {
         </div>
       </div>
 
-      <OrderActionModals
-        modal={modal}
-        onClose={closeModal}
-        onDone={reload}
-      />
+      <OrderActionModals modal={modal} onClose={closeModal} onDone={reload} />
     </main>
   );
 }
