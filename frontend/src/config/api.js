@@ -29,6 +29,7 @@ export const API = Object.freeze({
     remove: (id) => `/addresses/${id}`,
     makeDefault: (id) => `/addresses/${id}/default`,
   },
+
   products: {
     list: "/products",
     detail: (id) => `/products/${id}`,
@@ -42,6 +43,7 @@ export const API = Object.freeze({
     bestSellers: "/products/best-sellers",
     seasonal: "/products/seasonal",
   },
+
   categories: {
     list: "/categories",
     products: (slug) => `/categories/${slug}/products`,
