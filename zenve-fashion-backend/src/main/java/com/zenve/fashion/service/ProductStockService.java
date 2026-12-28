@@ -34,7 +34,7 @@ public class ProductStockService {
 	}
 
 	public record ProductLine(String productId, String title, BigDecimal price, String sku, String size, String color,
-			int quantity) {
+			int quantity, String thumbnailUrl) {
 	}
 
 	/**
@@ -67,7 +67,7 @@ public class ProductStockService {
 		recordTransaction(inventory, orderNumber, ORDER_RESERVED, quantity, "Stock reserved for order.");
 
 		return new ProductLine(product.getProductId(), product.getTitle(), product.getSellingPrice(),
-				inventory.getSku(), normalizedSize, normalizedColor, quantity);
+				inventory.getSku(), normalizedSize, normalizedColor, quantity,product.getThumbnailUrl());
 	}
 
 	/**

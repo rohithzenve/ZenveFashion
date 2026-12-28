@@ -125,7 +125,33 @@ public class CheckoutService {
     }
 
     @Transactional
-    public Order placeOrder(Long userId, CheckoutRequest request) {
+    public Order placeOrder(
+            Long userId,
+            CheckoutRequest request) {
+
+        if (request == null) {
+            throw new InvalidRequestException(
+                    "Checkout request is required");
+        }
+
+        String paymentMethod = request.getPaymentMethod();
+
+        if (paymentMethod == null
+                || paymentMethod.isBlank()) {
+
+            throw new InvalidRequestException(
+                    "Payment method is required");
+        }
+
+        paymentMethod =
+                paymentMethod.trim().toLowerCase();
+
+        if (!paymentMethod.equals("razorpay")
+                && !paymentMethod.equals("cod")) {
+
+            throw new InvalidRequestException(
+                    "Invalid payment method");
+        }
 
         CheckoutResponse checkoutResponse =
                 checkout(userId, request);
@@ -174,6 +200,7 @@ public class CheckoutService {
                         "India",
                         checkoutResponse.getShippingCharge(),
                         checkoutResponse.getDiscount(),
+                        paymentMethod,
                         orderItems);
 
         return orderService.create(orderRequest);

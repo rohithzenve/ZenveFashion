@@ -15,5 +15,6 @@ public record CreateOrderRequest(
     @NotBlank String country,
     @DecimalMin("0.00") BigDecimal shippingAmount,
     @DecimalMin("0.00") BigDecimal discountAmount,
+    @NotBlank String paymentMethod,
     @NotEmpty List<@Valid OrderItemRequest> items
 ) {}

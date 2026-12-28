@@ -1,12 +1,7 @@
 import httpClient, { getApiError } from "./httpClient";
-import { API } from "../config/api";
-import { API_CONFIG } from "../config/api";
+import { API, API_CONFIG } from "../config/api";
 
-import {
-  getMockOrders,
-  getMockOrderById,
-  cancelMockOrder,
-} from "./mock/mockOrderApi";
+import { getMockOrderById, cancelMockOrder } from "./mock/mockOrderApi";
 
 export const placeOrder = async (orderInput) => {
   if (API_CONFIG.USE_MOCK) {
@@ -15,7 +10,7 @@ export const placeOrder = async (orderInput) => {
     );
   }
 
-  const { address, items, summary, user } = orderInput;
+  const { address, items, summary, user, paymentMethod } = orderInput;
 
   if (!address) {
     throw new Error("Select a delivery address before placing your order.");
@@ -23,6 +18,14 @@ export const placeOrder = async (orderInput) => {
 
   if (!items?.length) {
     throw new Error("Your cart is empty.");
+  }
+
+  const normalizedPaymentMethod = String(paymentMethod || "")
+    .trim()
+    .toLowerCase();
+
+  if (!["razorpay", "cod"].includes(normalizedPaymentMethod)) {
+    throw new Error("Please select a valid payment method.");
   }
 
   const payload = {
@@ -40,6 +43,8 @@ export const placeOrder = async (orderInput) => {
     state: address.state || "",
     postalCode: address.pincode || "",
     country: "India",
+
+    paymentMethod: normalizedPaymentMethod,
 
     shippingAmount: Number(summary?.deliveryFee ?? 0),
     discountAmount: Number(summary?.promoDiscount ?? 0),
@@ -92,6 +97,8 @@ export const placeOrder = async (orderInput) => {
 
 export const fetchOrders = async () => {
   try {
+    const email = JSON.parse(localStorage.getItem("authUser") || "{}").email;
+
     const response = await httpClient.get(
       API.orders.byEmail(
         JSON.parse(localStorage.getItem("authUser") || "{}").email,
