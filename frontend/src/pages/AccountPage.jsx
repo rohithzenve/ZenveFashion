@@ -38,8 +38,8 @@ function AccountPage() {
     ? requestedTab
     : "profile";
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate("/login", { replace: true });
   };
 

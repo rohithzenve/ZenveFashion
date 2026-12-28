@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Clock, Mail, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Mail,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { requestLoginOtp, verifyLoginOtp } from "../api/authApi";
 import { brandName } from "../data/brandContent";
 import useAuth from "../hooks/useAuth";
@@ -37,7 +45,8 @@ const getExpirySeconds = (response) => {
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, setSession } = useAuth();
+  const { isAuthenticated, setSession, logoutMessage, clearLogoutMessage } =
+    useAuth();
 
   const [step, setStep] = useState("email");
   const [email, setEmail] = useState("");
@@ -48,6 +57,21 @@ function LoginPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
   const [demoOtp, setDemoOtp] = useState("");
+  const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    if (!logoutMessage) return;
+    setToastMessage(logoutMessage);
+    clearLogoutMessage();
+  }, [logoutMessage, clearLogoutMessage]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timerId = setTimeout(() => {
+      setToastMessage("");
+    }, 3500);
+    return () => clearTimeout(timerId);
+  }, [toastMessage]);
 
   useEffect(() => {
     if (step !== "otp") return;
@@ -65,7 +89,7 @@ function LoginPage() {
   }
 
   const startOtpTimers = (response) => {
-    setDemoOtp("");
+    setDemoOtp(response?.devOtp || "");
     setSecondsLeft(getExpirySeconds(response));
     setResendCooldown(RESEND_COOLDOWN_SECONDS);
     setOtp("");
@@ -149,132 +173,163 @@ function LoginPage() {
   };
 
   return (
-    <AuthLayout>
-      {step === "email" ? (
-        <>
-          <p className="text-xs uppercase tracking-[0.25em] text-gold-400">
-            Welcome back
-          </p>
-          <h1 className="mt-2 font-display text-5xl font-medium leading-none text-forest-900">
-            Sign in
-          </h1>
-          <p className="mb-8 mt-3 text-muted">
-            Enter your registered email and we will send you a one-time
-            passcode.
-          </p>
-
-          <form onSubmit={handleSendOtp} className="space-y-4">
-            <AuthField
-              id="login-email"
-              label="Email address"
-              icon={Mail}
-              type="email"
-              autoComplete="email"
-              autoFocus
-              placeholder="you@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-
-            {errorMessage && <AuthMessage>{errorMessage}</AuthMessage>}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className={`${primaryButton} w-full disabled:opacity-60`}
-            >
-              {isSubmitting ? "Sending OTP..." : "Send OTP"}
-              {!isSubmitting && (
-                <ArrowRight size={16} className="ml-2 inline" />
-              )}
-            </button>
-          </form>
-
-          <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
-            New to {brandName}?{" "}
-            <Link
-              to="/register"
-              className="font-medium text-forest-900 underline"
-            >
-              Create an account
-            </Link>
-          </p>
-        </>
-      ) : (
-        <>
+    <>
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed right-5 top-5 z-50 flex max-w-sm animate-fade-in items-start gap-3 rounded-sm border border-emerald-200 bg-white px-4 py-3.5 shadow-xl"
+        >
+          <CheckCircle2
+            size={20}
+            className="mt-0.5 shrink-0 text-emerald-700"
+          />
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-forest-900">
+              {toastMessage}
+            </p>
+            <p className="text-xs text-muted">
+              You have been signed out of your account.
+            </p>
+          </div>
           <button
             type="button"
-            onClick={handleChangeEmail}
-            className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-forest-900"
+            aria-label="Close message"
+            onClick={() => setToastMessage("")}
+            className="text-muted transition hover:text-forest-900"
           >
-            <ArrowLeft size={16} />
-            Change email
+            <X size={16} />
           </button>
+        </div>
+      )}
 
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-gold-400 shadow-sm">
-            <ShieldCheck size={24} />
-          </span>
-          <h1 className="mt-4 font-display text-5xl font-medium leading-none text-forest-900">
-            Verify OTP
-          </h1>
-          <p className="mb-8 mt-3 text-muted">
-            We sent a 6-digit code to{" "}
-            <span className="font-semibold text-forest-900">
-              {maskEmail(email)}
-            </span>
-          </p>
+      <AuthLayout>
+        {step === "email" ? (
+          <>
+            <p className="text-xs uppercase tracking-[0.25em] text-gold-400">
+              Welcome back
+            </p>
+            <h1 className="mt-2 font-display text-5xl font-medium leading-none text-forest-900">
+              Sign in
+            </h1>
+            <p className="mb-8 mt-3 text-muted">
+              Enter your registered email and we will send you a one-time
+              passcode.
+            </p>
 
-          {demoOtp && (
-            <div className="mb-4">
-              <AuthMessage type="info">
-                Mock test OTP: <span className="font-semibold">{demoOtp}</span>
-              </AuthMessage>
-            </div>
-          )}
+            <form onSubmit={handleSendOtp} className="space-y-4">
+              <AuthField
+                id="login-email"
+                label="Email address"
+                icon={Mail}
+                type="email"
+                autoComplete="email"
+                autoFocus
+                placeholder="you@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
 
-          <form onSubmit={handleVerifyOtp} className="space-y-5">
-            <OtpInput value={otp} onChange={setOtp} />
-
-            <div className="flex items-center justify-between text-sm">
-              <span
-                className={`inline-flex items-center gap-1.5 font-medium ${
-                  secondsLeft === 0 ? "text-red-600" : "text-emerald-700"
-                }`}
-              >
-                <Clock size={15} />
-                {secondsLeft === 0
-                  ? "OTP expired"
-                  : `Expires in ${formatTimer(secondsLeft)}`}
-              </span>
+              {errorMessage && <AuthMessage>{errorMessage}</AuthMessage>}
 
               <button
-                type="button"
-                disabled={resendCooldown > 0 || isSubmitting}
-                onClick={handleResendOtp}
-                className="font-medium text-forest-900 underline disabled:text-muted disabled:no-underline"
+                type="submit"
+                disabled={isSubmitting}
+                className={`${primaryButton} w-full disabled:opacity-60`}
               >
-                {resendCooldown > 0
-                  ? `Resend in ${formatTimer(resendCooldown)}`
-                  : "Resend OTP"}
+                {isSubmitting ? "Sending OTP..." : "Send OTP"}
+                {!isSubmitting && (
+                  <ArrowRight size={16} className="ml-2 inline" />
+                )}
               </button>
-            </div>
+            </form>
 
-            {infoMessage && (
-              <AuthMessage type="success">{infoMessage}</AuthMessage>
-            )}
-            {errorMessage && <AuthMessage>{errorMessage}</AuthMessage>}
-
+            <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
+              New to {brandName}?{" "}
+              <Link
+                to="/register"
+                className="font-medium text-forest-900 underline"
+              >
+                Create an account
+              </Link>
+            </p>
+          </>
+        ) : (
+          <>
             <button
-              type="submit"
-              disabled={isSubmitting || secondsLeft === 0 || otp.length !== 6}
-              className={`${primaryButton} w-full disabled:cursor-not-allowed disabled:opacity-50`}
+              type="button"
+              onClick={handleChangeEmail}
+              className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-forest-900"
             >
-              {isSubmitting ? "Verifying..." : "Verify and sign in"}
+              <ArrowLeft size={16} />
+              Change email
             </button>
-          </form>
-        </>
-      )}
-    </AuthLayout>
+
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-gold-400 shadow-sm">
+              <ShieldCheck size={24} />
+            </span>
+            <h1 className="mt-4 font-display text-5xl font-medium leading-none text-forest-900">
+              Verify OTP
+            </h1>
+            <p className="mb-8 mt-3 text-muted">
+              We sent a 6-digit code to{" "}
+              <span className="font-semibold text-forest-900">
+                {maskEmail(email)}
+              </span>
+            </p>
+
+            {demoOtp && (
+              <div className="mb-4">
+                <AuthMessage type="info">
+                  Mock test OTP:{" "}
+                  <span className="font-semibold">{demoOtp}</span>
+                </AuthMessage>
+              </div>
+            )}
+
+            <form onSubmit={handleVerifyOtp} className="space-y-5">
+              <OtpInput value={otp} onChange={setOtp} />
+
+              <div className="flex items-center justify-between text-sm">
+                <span
+                  className={`inline-flex items-center gap-1.5 font-medium ${
+                    secondsLeft === 0 ? "text-red-600" : "text-emerald-700"
+                  }`}
+                >
+                  <Clock size={15} />
+                  {secondsLeft === 0
+                    ? "OTP expired"
+                    : `Expires in ${formatTimer(secondsLeft)}`}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={resendCooldown > 0 || isSubmitting}
+                  onClick={handleResendOtp}
+                  className="font-medium text-forest-900 underline disabled:text-muted disabled:no-underline"
+                >
+                  {resendCooldown > 0
+                    ? `Resend in ${formatTimer(resendCooldown)}`
+                    : "Resend OTP"}
+                </button>
+              </div>
+
+              {infoMessage && (
+                <AuthMessage type="success">{infoMessage}</AuthMessage>
+              )}
+              {errorMessage && <AuthMessage>{errorMessage}</AuthMessage>}
+
+              <button
+                type="submit"
+                disabled={isSubmitting || secondsLeft === 0 || otp.length !== 6}
+                className={`${primaryButton} w-full disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {isSubmitting ? "Verifying..." : "Verify and sign in"}
+              </button>
+            </form>
+          </>
+        )}
+      </AuthLayout>
+    </>
   );
 }
 

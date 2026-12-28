@@ -1,18 +1,18 @@
-import { Link, useLocation } from 'react-router-dom'
-import { Download } from 'lucide-react'
-import { appDownloadUrl, brandName } from '../../data/brandContent'
-import { appContent, footerContent } from '../../data/navigationContent'
-import { isAuthPath } from '../../utils/authRoutes'
-import { primaryButton } from '../../utils/uiStyles'
+import { Link, useLocation } from "react-router-dom";
+import { Download } from "lucide-react";
+import { appDownloadUrl, brandName } from "../../data/brandContent";
+import { appContent, footerContent } from "../../data/navigationContent";
+import { isAuthPath } from "../../utils/authRoutes";
+import { primaryButton } from "../../utils/uiStyles";
 
 function Footer() {
-  const { pathname } = useLocation()
+  const { pathname } = useLocation();
 
   if (isAuthPath(pathname)) {
-    return null
+    return null;
   }
 
-  const currentYear = new Date().getFullYear()
+  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="bg-forest-950 text-[#b9c9be]">
@@ -27,9 +27,13 @@ function Footer() {
             </h3>
             <p className="mt-3 max-w-md text-sm">{appContent.text}</p>
 
-            <a href={appDownloadUrl} className={`${primaryButton} mt-6`}>
-              <Download size={16} className="mr-2 inline" />
-              {appContent.buttonLabel}
+            <a
+              href={appDownloadUrl}
+              download="ZenveFashion.apk"
+              className={`${primaryButton} mt-6 inline-flex items-center gap-2`}
+            >
+              <Download size={16} />
+              <span>{appContent.buttonLabel}</span>
             </a>
             <p className="mt-3 text-xs text-[#8ba597]">
               {appContent.meta} · {appContent.note}
@@ -51,9 +55,17 @@ function Footer() {
 
       <div className="mx-auto grid max-w-[1280px] gap-10 px-6 py-16 md:grid-cols-4 md:px-14">
         <div>
-          <p className="font-display text-3xl font-semibold text-white">
-            {brandName}
-          </p>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-3 font-display text-3xl font-semibold text-white"
+          >
+            <img
+              src="/images/logo.png"
+              alt={brandName}
+              className="h-13 w-auto object-contain"
+            />
+            <span>{brandName}</span>
+          </Link>
           <p className="mt-3 max-w-xs text-sm">{footerContent.about}</p>
         </div>
 
@@ -89,7 +101,7 @@ function Footer() {
         </div>
       </div>
     </footer>
-  )
+  );
 }
 
-export default Footer
+export default Footer;
