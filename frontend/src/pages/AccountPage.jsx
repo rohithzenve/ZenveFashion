@@ -1,47 +1,47 @@
-import { useState } from "react";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useState } from 'react'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 
-import useAuth from "../hooks/useAuth";
-import usePets from "../hooks/usePets";
+import useAuth from '../hooks/useAuth'
+import usePets from '../hooks/usePets'
 
-import PetsPanel from "../components/account/PetsPanel";
-import OrdersPanel from "../components/account/OrdersPanel";
-import AddressesPanel from "../components/account/AddressesPanel";
-import ProfilePanel from "../components/account/ProfilePanel";
+import PetsPanel from '../components/account/PetsPanel'
+import OrdersPanel from '../components/account/OrdersPanel'
+import AddressesPanel from '../components/account/AddressesPanel'
+import ProfilePanel from '../components/account/ProfilePanel'
 
 const tabs = [
-  { id: "profile", label: "My profile" },
-  { id: "pets", label: "My pets" },
-  { id: "orders", label: "Orders" },
-  { id: "addresses", label: "Addresses" },
-];
+  { id: 'profile', label: 'My profile' },
+  { id: 'pets', label: 'My pets' },
+  { id: 'orders', label: 'Orders' },
+  { id: 'addresses', label: 'Addresses' },
+]
 
 function AccountPage() {
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const { user, isAuthenticated, logout } = useAuth();
-  const [updatedUser, setUpdatedUser] = useState(null);
+  const { user, isAuthenticated, logout } = useAuth()
+  const [updatedUser, setUpdatedUser] = useState(null)
 
-  const currentUser = updatedUser ? { ...user, ...updatedUser } : user;
+  const currentUser = updatedUser ? { ...user, ...updatedUser } : user
 
   const { pets, addPet, removePet } = usePets(
     currentUser?.userId ?? currentUser?.id,
-  );
+  )
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace />
   }
 
-  const requestedTab = searchParams.get("tab");
+  const requestedTab = searchParams.get('tab')
   const activeTab = tabs.some((tab) => tab.id === requestedTab)
     ? requestedTab
-    : "profile";
+    : 'profile'
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
-  };
+  const handleLogout = async () => {
+    await logout()
+    navigate('/login', { replace: true })
+  }
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
@@ -49,7 +49,7 @@ function AccountPage() {
         <aside className="min-w-0 lg:sticky lg:top-8">
           <div className="mb-6 border-b border-[#e8e3d9] pb-6">
             <h2 className="break-words font-display text-3xl leading-tight text-[#193d31]">
-              {currentUser?.fullName || "My account"}
+              {currentUser?.fullName || 'My account'}
             </h2>
 
             <div className="mt-3 space-y-1 text-sm text-[#77766d]">
@@ -65,13 +65,13 @@ function AccountPage() {
             className="flex gap-2 overflow-x-auto pb-2 lg:block lg:overflow-visible lg:pb-0"
           >
             {tabs.map((tab) => {
-              const active = activeTab === tab.id;
+              const active = activeTab === tab.id
 
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  aria-current={active ? "page" : undefined}
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => setSearchParams({ tab: tab.id })}
                   className={`
                     shrink-0 whitespace-nowrap border-b-2 px-3 py-3
@@ -79,14 +79,14 @@ function AccountPage() {
                     lg:block lg:w-full lg:border-b lg:px-0
                     ${
                       active
-                        ? "border-[#b99a68] font-semibold text-[#193d31]"
-                        : "border-transparent text-[#77766d] hover:text-[#193d31] lg:border-[#e8e3d9]"
+                        ? 'border-[#b99a68] font-semibold text-[#193d31]'
+                        : 'border-transparent text-[#77766d] hover:text-[#193d31] lg:border-[#e8e3d9]'
                     }
                   `}
                 >
                   {tab.label}
                 </button>
-              );
+              )
             })}
 
             <button
@@ -100,18 +100,18 @@ function AccountPage() {
         </aside>
 
         <div className="min-w-0">
-          {activeTab === "profile" && (
+          {activeTab === 'profile' && (
             <ProfilePanel
               user={currentUser}
               onProfileUpdated={setUpdatedUser}
             />
           )}
 
-          {activeTab === "pets" && (
+          {activeTab === 'pets' && (
             <PetsPanel pets={pets} onAdd={addPet} onRemove={removePet} />
           )}
 
-          {activeTab === "orders" && (
+          {activeTab === 'orders' && (
             <section>
               <h1 className="mb-6 font-display text-4xl font-medium text-[#193d31] md:text-5xl">
                 Your orders.
@@ -120,11 +120,11 @@ function AccountPage() {
             </section>
           )}
 
-          {activeTab === "addresses" && <AddressesPanel />}
+          {activeTab === 'addresses' && <AddressesPanel />}
         </div>
       </div>
     </main>
-  );
+  )
 }
 
-export default AccountPage;
+export default AccountPage
