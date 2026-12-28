@@ -27,22 +27,18 @@ httpClient.interceptors.request.use(
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
     }
+
     return config;
   },
-  (error) => {
-    console.error("API REQUEST ERROR:", error);
-    return Promise.reject(error);
-  },
+  (error) => Promise.reject(error),
 );
 
-// Response interceptor
 httpClient.interceptors.response.use(
-  (response) => {
-    return response;
-  },
+  (response) => response,
 
   async (error) => {
     const original = error.config;
+
     if (
       error.response?.status !== 401 ||
       !original ||
@@ -90,6 +86,7 @@ httpClient.interceptors.response.use(
       }
 
       original.headers = original.headers || {};
+
       original.headers.Authorization = `Bearer ${data.accessToken}`;
 
       return httpClient(original);
