@@ -1,18 +1,18 @@
-import { Link, useLocation } from 'react-router-dom'
-import { Download } from 'lucide-react'
-import { appDownloadUrl, brandName } from '../../data/brandContent'
-import { appContent, footerContent } from '../../data/navigationContent'
-import { isAuthPath } from '../../utils/authRoutes'
-import { primaryButton } from '../../utils/uiStyles'
+import { Link, useLocation } from "react-router-dom";
+import { Download } from "lucide-react";
+import { appDownloadUrl, brandName } from "../../data/brandContent";
+import { appContent, footerContent } from "../../data/navigationContent";
+import { isAuthPath } from "../../utils/authRoutes";
+import { primaryButton } from "../../utils/uiStyles";
 
 function Footer() {
-  const { pathname } = useLocation()
+  const { pathname } = useLocation();
 
   if (isAuthPath(pathname)) {
-    return null
+    return null;
   }
 
-  const currentYear = new Date().getFullYear()
+  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="bg-forest-950 text-[#b9c9be]">
@@ -101,7 +101,7 @@ function Footer() {
         </div>
       </div>
     </footer>
-  )
+  );
 }
 
-export default Footer
+export default Footer;

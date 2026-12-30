@@ -82,9 +82,8 @@ public class OrderService {
 			orderItem.setSelectedColor(productLine.color());
 			orderItem.setQuantity(productLine.quantity());
 			orderItem.setUnitPrice(productLine.price());
-
 			orderItem.setTotalPrice(productLine.price().multiply(BigDecimal.valueOf(productLine.quantity())));
-
+			orderItem.setProductImage(productLine.thumbnailUrl());
 			order.getItems().add(orderItem);
 
 			subtotal = subtotal.add(orderItem.getTotalPrice());
@@ -119,6 +118,7 @@ public class OrderService {
 		payment.setPaymentReference("PAY-" + UUID.randomUUID());
 		payment.setAmount(order.getTotalAmount());
 		payment.setPaymentStatus("PENDING");
+		payment.setPaymentMethod(createOrderRequest.paymentMethod());
 
 		paymentRepository.save(payment);
 

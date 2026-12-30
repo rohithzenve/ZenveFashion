@@ -45,7 +45,16 @@ function CheckoutPaymentPage() {
     });
 
     clearCart();
-    navigate("/order-success", { replace: true, state: { order } });
+
+    navigate("/order-success", {
+      replace: true,
+      state: {
+        order: {
+          ...order,
+          paymentMethod: paymentMethod,
+        },
+      },
+    });
   };
 
   const handlePayNow = async () => {
@@ -106,12 +115,10 @@ function CheckoutPaymentPage() {
 
     try {
       const verified = await verifyRazorpayPayment(paymentResult);
-      const selectedMethod =
-        paymentResult.selectedChannel === "card" ? "card" : "upi";
 
       setMockRazorpayOrder(null);
       await completeOrder({
-        paymentMethod: selectedMethod,
+        paymentMethod: "razorpay",
         paymentId: verified.paymentId || paymentResult.razorpayPaymentId,
         razorpayOrderId: paymentResult.razorpayOrderId,
         razorpaySignature: paymentResult.razorpaySignature,

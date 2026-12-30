@@ -35,6 +35,8 @@ public class OrderItem {
 	private String productId;
 	@Column(name = "product_title", nullable = false, length = 150)
 	private String productTitle;
+	@Column(name = "product_image", length = 1000)
+	private String productImage;
 	@Column(length = 100)
 	private String sku;
 	@Column(name = "selected_size", nullable = false, length = 100)

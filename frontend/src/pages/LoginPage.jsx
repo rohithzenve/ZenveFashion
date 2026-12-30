@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,15 +8,15 @@ import {
   Mail,
   ShieldCheck,
   X,
-} from 'lucide-react'
-import { requestLoginOtp, verifyLoginOtp } from '../api/authApi'
-import { brandName } from '../data/brandContent'
-import useAuth from '../hooks/useAuth'
-import { primaryButton } from '../utils/uiStyles'
-import AuthField from '../components/auth/AuthField'
-import AuthLayout from '../components/auth/AuthLayout'
-import AuthMessage from '../components/auth/AuthMessage'
-import OtpInput from '../components/auth/OtpInput'
+} from "lucide-react";
+import { requestLoginOtp, verifyLoginOtp } from "../api/authApi";
+import { brandName } from "../data/brandContent";
+import useAuth from "../hooks/useAuth";
+import { primaryButton } from "../utils/uiStyles";
+import AuthField from "../components/auth/AuthField";
+import AuthLayout from "../components/auth/AuthLayout";
+import AuthMessage from "../components/auth/AuthMessage";
+import OtpInput from "../components/auth/OtpInput";
 
 const OTP_EXPIRY_SECONDS = 300
 const RESEND_COOLDOWN_SECONDS = 30
@@ -44,20 +44,34 @@ const getExpirySeconds = (response) => {
 }
 
 function LoginPage() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const { isAuthenticated, setSession, logoutMessage, clearLogoutMessage } =
-    useAuth()
+    useAuth();
 
-  const [step, setStep] = useState('email')
-  const [email, setEmail] = useState('')
-  const [otp, setOtp] = useState('')
-  const [secondsLeft, setSecondsLeft] = useState(OTP_EXPIRY_SECONDS)
-  const [resendCooldown, setResendCooldown] = useState(RESEND_COOLDOWN_SECONDS)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [infoMessage, setInfoMessage] = useState('')
-  const [demoOtp, setDemoOtp] = useState('')
-  const [toastMessage, setToastMessage] = useState('')
+  const [step, setStep] = useState("email");
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [secondsLeft, setSecondsLeft] = useState(OTP_EXPIRY_SECONDS);
+  const [resendCooldown, setResendCooldown] = useState(RESEND_COOLDOWN_SECONDS);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [infoMessage, setInfoMessage] = useState("");
+  const [demoOtp, setDemoOtp] = useState("");
+  const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    if (!logoutMessage) return;
+    setToastMessage(logoutMessage);
+    clearLogoutMessage();
+  }, [logoutMessage, clearLogoutMessage]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timerId = setTimeout(() => {
+      setToastMessage("");
+    }, 3500);
+    return () => clearTimeout(timerId);
+  }, [toastMessage]);
 
   useEffect(() => {
     if (!logoutMessage) return
@@ -89,11 +103,11 @@ function LoginPage() {
   }
 
   const startOtpTimers = (response) => {
-    setDemoOtp(response?.devOtp || '')
-    setSecondsLeft(getExpirySeconds(response))
-    setResendCooldown(RESEND_COOLDOWN_SECONDS)
-    setOtp('')
-  }
+    setDemoOtp(response?.devOtp || "");
+    setSecondsLeft(getExpirySeconds(response));
+    setResendCooldown(RESEND_COOLDOWN_SECONDS);
+    setOtp("");
+  };
 
   const handleSendOtp = async (event) => {
     event.preventDefault()
@@ -194,7 +208,7 @@ function LoginPage() {
           <button
             type="button"
             aria-label="Close message"
-            onClick={() => setToastMessage('')}
+            onClick={() => setToastMessage("")}
             className="text-muted transition hover:text-forest-900"
           >
             <X size={16} />
@@ -203,7 +217,7 @@ function LoginPage() {
       )}
 
       <AuthLayout>
-        {step === 'email' ? (
+        {step === "email" ? (
           <>
             <p className="text-xs uppercase tracking-[0.25em] text-gold-400">
               Welcome back
@@ -236,7 +250,7 @@ function LoginPage() {
                 disabled={isSubmitting}
                 className={`${primaryButton} w-full disabled:opacity-60`}
               >
-                {isSubmitting ? 'Sending OTP...' : 'Send OTP'}
+                {isSubmitting ? "Sending OTP..." : "Send OTP"}
                 {!isSubmitting && (
                   <ArrowRight size={16} className="ml-2 inline" />
                 )}
@@ -244,7 +258,7 @@ function LoginPage() {
             </form>
 
             <p className="mt-8 border-t border-line pt-6 text-center text-sm text-muted">
-              New to {brandName}?{' '}
+              New to {brandName}?{" "}
               <Link
                 to="/register"
                 className="font-medium text-forest-900 underline"
@@ -271,7 +285,7 @@ function LoginPage() {
               Verify OTP
             </h1>
             <p className="mb-8 mt-3 text-muted">
-              We sent a 6-digit code to{' '}
+              We sent a 6-digit code to{" "}
               <span className="font-semibold text-forest-900">
                 {maskEmail(email)}
               </span>
@@ -280,7 +294,8 @@ function LoginPage() {
             {demoOtp && (
               <div className="mb-4">
                 <AuthMessage type="info">
-                  Mock test OTP: <span className="font-semibold">{demoOtp}</span>
+                  Mock test OTP:{" "}
+                  <span className="font-semibold">{demoOtp}</span>
                 </AuthMessage>
               </div>
             )}
@@ -291,12 +306,12 @@ function LoginPage() {
               <div className="flex items-center justify-between text-sm">
                 <span
                   className={`inline-flex items-center gap-1.5 font-medium ${
-                    secondsLeft === 0 ? 'text-red-600' : 'text-emerald-700'
+                    secondsLeft === 0 ? "text-red-600" : "text-emerald-700"
                   }`}
                 >
                   <Clock size={15} />
                   {secondsLeft === 0
-                    ? 'OTP expired'
+                    ? "OTP expired"
                     : `Expires in ${formatTimer(secondsLeft)}`}
                 </span>
 
@@ -308,7 +323,7 @@ function LoginPage() {
                 >
                   {resendCooldown > 0
                     ? `Resend in ${formatTimer(resendCooldown)}`
-                    : 'Resend OTP'}
+                    : "Resend OTP"}
                 </button>
               </div>
 
@@ -322,14 +337,14 @@ function LoginPage() {
                 disabled={isSubmitting || secondsLeft === 0 || otp.length !== 6}
                 className={`${primaryButton} w-full disabled:cursor-not-allowed disabled:opacity-50`}
               >
-                {isSubmitting ? 'Verifying...' : 'Verify and sign in'}
+                {isSubmitting ? "Verifying..." : "Verify and sign in"}
               </button>
             </form>
           </>
         )}
       </AuthLayout>
     </>
-  )
+  );
 }
 
 export default LoginPage

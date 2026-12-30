@@ -7,4 +7,5 @@ public class CheckoutRequest {
   
     private Long addressId;
     private String couponCode;
+    private String paymentMethod;
 }

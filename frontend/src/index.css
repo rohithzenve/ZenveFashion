@@ -1,4 +1,4 @@
-@import "tailwindcss";
+/* @import "tailwindcss";
 
 @theme {
   --font-display: "Fraunces", Georgia, serif;
@@ -65,6 +65,86 @@
   h4 {
     font-variant-numeric: lining-nums;
   }
+}
+
+.swiper {
+  --swiper-theme-color: #ddb961;
+} */
+ @import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --color-forest-950: #001a0c;
+  --color-forest-900: #072616;
+  --color-forest-800: #14452a;
+
+  --color-gold-300: #e8c97a;
+  --color-gold-400: #ddb961;
+
+  --color-ivory: #f7f5ee;
+  --color-line: #e6e2d3;
+  --color-muted: #66756b;
+
+  --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-slide-in: slide-in 0.3s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background-color: #ffffff;
+    color: var(--color-forest-950);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-variant-numeric: lining-nums;
+  }
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-gold-400);
+  box-shadow: 0 0 0 3px rgb(221 185 97 / 0.25);
 }
 
 .swiper {

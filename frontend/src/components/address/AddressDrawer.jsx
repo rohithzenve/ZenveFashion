@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, LocateFixed, MapPin, Plus, X } from 'lucide-react'
-import useAddresses from '../../hooks/useAddresses'
+import { useEffect, useState } from "react";
+import { ArrowLeft, LocateFixed, MapPin, Plus, X } from "lucide-react";
+import useAddresses from "../../hooks/useAddresses";
 import {
   getCurrentLocationAddress,
   lookupPincode,
-} from '../../utils/deliveryUtils'
-import { outlineDarkButton, primaryButton } from '../../utils/uiStyles'
-import AddressCard from './AddressCard'
-import AddressForm from './AddressForm'
+} from "../../utils/deliveryUtils";
+import { outlineDarkButton, primaryButton } from "../../utils/uiStyles";
+import AddressCard from "./AddressCard";
+import AddressForm from "./AddressForm";
 
 function AddressDrawer({ onClose }) {
   const {
@@ -17,104 +17,104 @@ function AddressDrawer({ onClose }) {
     updateAddress,
     deleteAddress,
     selectAddress,
-  } = useAddresses()
-  const [isFormOpen, setIsFormOpen] = useState(false)
-  const [editingAddress, setEditingAddress] = useState(null)
-  const [prefillAddress, setPrefillAddress] = useState(null)
-  const [quickPincode, setQuickPincode] = useState('')
-  const [pincodeResult, setPincodeResult] = useState(null)
-  const [pincodeMessage, setPincodeMessage] = useState('')
-  const [isLocating, setIsLocating] = useState(false)
-  const [locationError, setLocationError] = useState('')
+  } = useAddresses();
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingAddress, setEditingAddress] = useState(null);
+  const [prefillAddress, setPrefillAddress] = useState(null);
+  const [quickPincode, setQuickPincode] = useState("");
+  const [pincodeResult, setPincodeResult] = useState(null);
+  const [pincodeMessage, setPincodeMessage] = useState("");
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handleKeyDown)
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [onClose])
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
 
   const openNewForm = () => {
-    setEditingAddress(null)
-    setPrefillAddress(null)
-    setIsFormOpen(true)
-  }
+    setEditingAddress(null);
+    setPrefillAddress(null);
+    setIsFormOpen(true);
+  };
 
   const openEditForm = (address) => {
-    setEditingAddress(address)
-    setPrefillAddress(null)
-    setIsFormOpen(true)
-  }
+    setEditingAddress(address);
+    setPrefillAddress(null);
+    setIsFormOpen(true);
+  };
 
   const closeForm = () => {
-    setEditingAddress(null)
-    setPrefillAddress(null)
-    setIsFormOpen(false)
-  }
+    setEditingAddress(null);
+    setPrefillAddress(null);
+    setIsFormOpen(false);
+  };
 
   const handleFormSubmit = (values) => {
     if (editingAddress) {
-      updateAddress(editingAddress.id, values)
+      updateAddress(editingAddress.id, values);
     } else {
-      addAddress(values)
+      addAddress(values);
     }
-    closeForm()
-  }
+    closeForm();
+  };
 
   const handleSelect = (addressId) => {
-    selectAddress(addressId)
-  }
+    selectAddress(addressId);
+  };
 
   const handleCheckPincode = async (event) => {
-    event.preventDefault()
-    setPincodeMessage('')
-    setPincodeResult(null)
+    event.preventDefault();
+    setPincodeMessage("");
+    setPincodeResult(null);
 
     if (!/^\d{6}$/.test(quickPincode)) {
-      setPincodeMessage('Enter a valid 6 digit pincode.')
-      return
+      setPincodeMessage("Enter a valid 6 digit pincode.");
+      return;
     }
 
-    const result = await lookupPincode(quickPincode)
+    const result = await lookupPincode(quickPincode);
     if (!result) {
-      setPincodeMessage('Could not find this pincode. Try another one.')
-      return
+      setPincodeMessage("Could not find this pincode. Try another one.");
+      return;
     }
 
-    setPincodeResult(result)
-  }
+    setPincodeResult(result);
+  };
 
   const handleDetectLiveLocation = async () => {
-    setLocationError('')
-    setIsLocating(true)
+    setLocationError("");
+    setIsLocating(true);
 
     try {
-      const detected = await getCurrentLocationAddress()
-      setEditingAddress(null)
+      const detected = await getCurrentLocationAddress();
+      setEditingAddress(null);
       setPrefillAddress({
-        type: 'home',
-        fullName: '',
-        phone: '',
+        type: "home",
+        fullName: "",
+        phone: "",
         pincode: detected.pincode,
         addressLine: detected.addressLine,
         city: detected.city,
         state: detected.state,
-      })
-      setIsFormOpen(true)
+      });
+      setIsFormOpen(true);
     } catch (error) {
-      setLocationError(error.message)
+      setLocationError(error.message);
     } finally {
-      setIsLocating(false)
+      setIsLocating(false);
     }
-  }
+  };
 
   return (
     <div className="fixed inset-0 z-50">
@@ -142,9 +142,9 @@ function AddressDrawer({ onClose }) {
               <h2 className="font-display text-2xl font-semibold text-forest-900">
                 {isFormOpen
                   ? editingAddress
-                    ? 'Edit address'
-                    : 'Add new address'
-                  : 'Delivery address'}
+                    ? "Edit address"
+                    : "Add new address"
+                  : "Delivery address"}
               </h2>
               {!isFormOpen && (
                 <p className="text-xs text-muted">
@@ -168,7 +168,7 @@ function AddressDrawer({ onClose }) {
           {isFormOpen ? (
             <AddressForm
               initialValues={editingAddress || prefillAddress}
-              submitLabel={editingAddress ? 'Update address' : 'Save address'}
+              submitLabel={editingAddress ? "Update address" : "Save address"}
               onSubmit={handleFormSubmit}
               onCancel={closeForm}
             />
@@ -185,8 +185,8 @@ function AddressDrawer({ onClose }) {
                     <LocateFixed size={16} className="shrink-0 text-gold-400" />
                     <span>
                       {isLocating
-                        ? 'Detecting live location...'
-                        : 'Use current live location'}
+                        ? "Detecting live location..."
+                        : "Use current live location"}
                     </span>
                   </span>
                 </button>
@@ -202,7 +202,7 @@ function AddressDrawer({ onClose }) {
                     placeholder="Enter 6 digit pincode"
                     value={quickPincode}
                     onChange={(event) =>
-                      setQuickPincode(event.target.value.replace(/\D/g, ''))
+                      setQuickPincode(event.target.value.replace(/\D/g, ""))
                     }
                     className="flex-1 rounded-sm border border-line bg-white px-3 py-2 text-sm outline-none focus:border-forest-900"
                   />
@@ -218,11 +218,11 @@ function AddressDrawer({ onClose }) {
                 {pincodeResult && (
                   <div className="rounded-sm border border-emerald-700/30 bg-white p-3 text-xs">
                     <p className="font-semibold text-forest-900">
-                      {pincodeResult.area}, {pincodeResult.city},{' '}
+                      {pincodeResult.area}, {pincodeResult.city},{" "}
                       {pincodeResult.state} - {pincodeResult.pincode}
                     </p>
                     <p className="mt-1 text-emerald-700">
-                      Estimated delivery by{' '}
+                      Estimated delivery by{" "}
                       {pincodeResult.estimate.formattedDate}
                     </p>
                   </div>
@@ -273,7 +273,7 @@ function AddressDrawer({ onClose }) {
         )}
       </aside>
     </div>
-  )
+  );
 }
 
-export default AddressDrawer
+export default AddressDrawer;
