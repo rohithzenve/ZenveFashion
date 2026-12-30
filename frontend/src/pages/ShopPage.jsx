@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeft, SlidersHorizontal, X } from "lucide-react";
 
 import useProducts from "../hooks/useProducts";
 import useFilterOptions from "../hooks/useFilterOptions";
@@ -38,6 +38,31 @@ function ShopPage() {
 
   const showCarousel = filters.audience === "all" && activeCount === 0;
 
+  // Scroll to top when the main audience changes.
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, [filters.audience, filters.twinFor, filters.petType]);
+
+  // Close mobile drawer using Escape.
+  useEffect(() => {
+    if (!drawerOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [drawerOpen]);
+
   const update = (changes) => {
     setSearchParams((previous) => applyChanges(previous, changes));
   };
@@ -59,22 +84,6 @@ function ShopPage() {
     });
   };
 
-  useEffect(() => {
-    if (!drawerOpen) return;
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setDrawerOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [drawerOpen]);
-
   const sidebar = (
     <FilterSidebar
       filters={filters}
@@ -87,11 +96,22 @@ function ShopPage() {
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 pb-24 pt-8 md:px-8 lg:px-12">
-      {/* FEATURED */}
+      {/* FEATURED CAROUSEL */}
       {showCarousel && <FeaturedCarousel />}
 
       {/* PAGE HEADING */}
-      <header className={`mb-7 ${showCarousel ? "mt-8" : ""}`}>
+      <header className={`mb-7 animate-fade-in ${showCarousel ? "mt-8" : ""}`}>
+        {filters.audience !== "all" && (
+          <button
+            type="button"
+            onClick={() => setSearchParams({})}
+            className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-forest-900"
+          >
+            <ArrowLeft size={15} />
+            <span>All designs</span>
+          </button>
+        )}
+
         <h1 className="font-display text-4xl font-medium leading-tight text-forest-900 md:text-5xl">
           {heading}
         </h1>
@@ -112,7 +132,7 @@ function ShopPage() {
         />
       </div>
 
-      {/* MAIN LISTING */}
+      {/* MAIN PRODUCT LISTING */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[245px_minmax(0,1fr)]">
         {/* DESKTOP FILTER SIDEBAR */}
         <aside className="hidden lg:block">{sidebar}</aside>
@@ -149,7 +169,7 @@ function ShopPage() {
                 )}
               </button>
 
-              {/* SORT */}
+              {/* SORT DROPDOWN */}
               <div className="flex items-center gap-2">
                 <span className="hidden text-xs text-muted sm:inline">
                   Sort by:
@@ -172,7 +192,7 @@ function ShopPage() {
             />
           </div>
 
-          {/* PRODUCTS */}
+          {/* PRODUCT GRID */}
           <div className="mt-5">
             <ProductGrid
               products={products}
@@ -202,6 +222,7 @@ function ShopPage() {
           aria-modal="true"
           aria-label="Product filters"
         >
+          {/* BACKDROP */}
           <button
             type="button"
             aria-label="Close filters"
@@ -209,6 +230,7 @@ function ShopPage() {
             className="flex-1 cursor-pointer bg-black/50"
           />
 
+          {/* DRAWER */}
           <div className="flex h-full w-[88%] max-w-sm flex-col bg-white shadow-2xl animate-slide-in">
             {/* DRAWER HEADER */}
             <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
@@ -232,7 +254,7 @@ function ShopPage() {
               </button>
             </div>
 
-            {/* DRAWER FILTERS */}
+            {/* DRAWER FILTER CONTENT */}
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
               {sidebar}
             </div>

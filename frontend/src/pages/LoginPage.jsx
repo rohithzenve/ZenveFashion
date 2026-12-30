@@ -74,6 +74,20 @@ function LoginPage() {
   }, [toastMessage]);
 
   useEffect(() => {
+    if (!logoutMessage) return;
+    setToastMessage(logoutMessage);
+    clearLogoutMessage();
+  }, [logoutMessage, clearLogoutMessage]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timerId = setTimeout(() => {
+      setToastMessage("");
+    }, 3500);
+    return () => clearTimeout(timerId);
+  }, [toastMessage]);
+
+  useEffect(() => {
     if (step !== "otp") return;
 
     const timerId = setInterval(() => {

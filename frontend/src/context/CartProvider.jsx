@@ -13,7 +13,6 @@ import {
 } from "../api/cartApi";
 import { API_CONFIG } from "../config/api";
 
-const maxQuantity = 10;
 const emptyCart = { items: [], promoCode: "" };
 
 const getStorageKey = (userId) => `cartState_${userId}`;
@@ -32,12 +31,20 @@ const readStoredCart = (userId) => {
 const same = (a, b) =>
   String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
 
-const pickVariant = (variants, size) => {
+const pickVariant = (variants, size, color) => {
   const list = Array.isArray(variants)
     ? variants
     : (variants?.items ?? variants?.variants ?? []);
 
-  return list.find((v) => same(v.size ?? v.humanSize, size)) ?? list[0];
+  return (
+    list.find(
+      (v) =>
+        same(v.size ?? v.humanSize, size) &&
+        same(v.color ?? v.colour ?? v.colorName ?? v.color_name, color),
+    ) ??
+    list.find((v) => same(v.size ?? v.humanSize, size)) ??
+    list[0]
+  );
 };
 
 const fromServer = (row) => {
@@ -52,16 +59,20 @@ const fromServer = (row) => {
     serverItemId: row.itemId ?? row.cartItemId ?? row.id,
     variantId: row.variantId,
     productId: row.productId ?? p.id,
-
     name: row.title ?? row.productName ?? row.name ?? p.name ?? "Product",
-
     brand: row.brand ?? p.brand ?? "",
     color: row.color ?? row.colour ?? p.color ?? "",
     image: row.thumbnailUrl ?? row.image ?? row.imageUrl ?? p.image ?? "",
-
     price,
     discountPercent: Number(row.discountPercent ?? p.discountPercentage ?? 0),
     quantity: Number(row.quantity ?? 1),
+    stock:
+      row.stock ??
+      row.availableQuantity ??
+      row.available_quantity ??
+      row.availableStock ??
+      row.stockQuantity ??
+      null,
     size: row.size ?? "",
     petSize: row.petSize ?? "",
     petType: "",
@@ -143,7 +154,7 @@ function CartProvider({ children }) {
         JSON.stringify({ items, promoCode }),
       );
     } catch {
-      // Ignore storage failures.
+      return;
     }
   }, [items, promoCode, userId, cartOwnerId]);
 
@@ -155,8 +166,20 @@ function CartProvider({ children }) {
     try {
       const variants = await fetchProductVariants(line.productId);
 
-      const variant = pickVariant(variants, line.size);
+      const variant = pickVariant(
+        variants,
+        line.size || line.petSize,
+        line.color,
+      );
       const variantId = variant?.variantId ?? variant?.id;
+      const variantStock =
+        variant?.stock ??
+        variant?.availableQuantity ??
+        variant?.available_quantity ??
+        variant?.stockQuantity ??
+        variant?.availableStock ??
+        line.stock ??
+        null;
 
       if (!variantId) {
         throw new Error("No valid variant ID found");
@@ -181,7 +204,7 @@ function CartProvider({ children }) {
       setItems((previous) =>
         previous.map((item) =>
           item.lineId === line.lineId
-            ? { ...item, variantId, serverItemId }
+            ? { ...item, variantId, serverItemId, stock: variantStock }
             : item,
         ),
       );
@@ -197,15 +220,19 @@ function CartProvider({ children }) {
     const existingItem = items.find((item) => item.lineId === newItem.lineId);
 
     if (existingItem) {
-      const updatedQuantity = Math.min(
-        existingItem.quantity + newItem.quantity,
-        maxQuantity,
-      );
+      const itemStock = newItem.stock ?? existingItem.stock ?? null;
+      const updatedQuantity =
+        itemStock !== null && Number(itemStock) > 0
+          ? Math.min(
+              existingItem.quantity + newItem.quantity,
+              Number(itemStock),
+            )
+          : existingItem.quantity + newItem.quantity;
 
       setItems((previous) =>
         previous.map((item) =>
           item.lineId === newItem.lineId
-            ? { ...item, quantity: updatedQuantity }
+            ? { ...item, quantity: updatedQuantity, stock: itemStock }
             : item,
         ),
       );

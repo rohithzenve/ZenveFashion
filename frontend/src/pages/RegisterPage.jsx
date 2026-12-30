@@ -8,7 +8,7 @@ import AuthField from "../components/auth/AuthField";
 import AuthLayout from "../components/auth/AuthLayout";
 import AuthMessage from "../components/auth/AuthMessage";
 
-const validate = (values) => {
+const validate = (values, agreedToTerms) => {
   const errors = {};
 
   if (!values.fullName.trim()) {
@@ -19,6 +19,9 @@ const validate = (values) => {
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
     errors.email = "Enter a valid email address";
+  }
+  if (!agreedToTerms) {
+    errors.terms = "Please accept the Terms & Conditions";
   }
 
   return errors;
@@ -33,6 +36,7 @@ function RegisterPage() {
     phone: "",
     email: "",
   });
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,7 +56,7 @@ function RegisterPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const validationErrors = validate(values);
+    const validationErrors = validate(values, agreedToTerms);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
@@ -130,6 +134,32 @@ function RegisterPage() {
           onChange={handleChange}
           error={errors.email}
         />
+
+        <div>
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm text-muted">
+            <input
+              type="checkbox"
+              checked={agreedToTerms}
+              onChange={(event) => {
+                setAgreedToTerms(event.target.checked);
+                setErrors((previous) => ({ ...previous, terms: "" }));
+              }}
+              className="mt-1 h-4 w-4 shrink-0 accent-forest-900"
+            />
+            <span>
+              I agree to the{" "}
+              <Link
+                to="/terms"
+                className="font-medium text-forest-900 underline"
+              >
+                Terms & Conditions
+              </Link>
+            </span>
+          </label>
+          {errors.terms && (
+            <p className="mt-1 text-xs text-red-600">{errors.terms}</p>
+          )}
+        </div>
 
         {apiError && <AuthMessage>{apiError}</AuthMessage>}
 

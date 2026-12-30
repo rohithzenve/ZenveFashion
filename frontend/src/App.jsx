@@ -1,4 +1,5 @@
-import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import useAuth from "./hooks/useAuth";
 import MainLayout from "./components/layout/MainLayout";
 import HomePage from "./pages/HomePage";
@@ -18,6 +19,17 @@ import StorePage from "./pages/StorePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import AccountPage from "./pages/AccountPage";
+import TermsPage from "./pages/TermsPage";
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
 
 function ProtectedRoute() {
   const { isAuthenticated } = useAuth();
@@ -31,39 +43,43 @@ function ProtectedRoute() {
 
 function App() {
   return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/terms" element={<TermsPage />} />
 
-        <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/shop" element={<ShopPage />} />
-          <Route path="/product/:productId" element={<ProductDetailPage />} />
-          <Route
-            path="/product/:productId/reviews"
-            element={<ProductReviewsPage />}
-          />
-          <Route path="/bag" element={<CartPage />} />
-          <Route path="/checkout/address" element={<CheckoutAddressPage />} />
-          <Route path="/checkout/payment" element={<CheckoutPaymentPage />} />
-          <Route path="/order-success" element={<OrderSuccessPage />} />
-          <Route path="/search" element={<SearchPage />} />
-          <Route path="/journal" element={<JournalPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/store" element={<StorePage />} />
-          <Route path="/account" element={<AccountPage />} />
-          <Route
-            path="/orders"
-            element={<Navigate to="/account?tab=orders" replace />}
-          />
-          <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/shop" element={<ShopPage />} />
+            <Route path="/product/:productId" element={<ProductDetailPage />} />
+            <Route
+              path="/product/:productId/reviews"
+              element={<ProductReviewsPage />}
+            />
+            <Route path="/bag" element={<CartPage />} />
+            <Route path="/checkout/address" element={<CheckoutAddressPage />} />
+            <Route path="/checkout/payment" element={<CheckoutPaymentPage />} />
+            <Route path="/order-success" element={<OrderSuccessPage />} />
+            <Route path="/search" element={<SearchPage />} />
+            <Route path="/journal" element={<JournalPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/store" element={<StorePage />} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route
+              path="/orders"
+              element={<Navigate to="/account?tab=orders" replace />}
+            />
+            <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
-
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </>
   );
 }
 
