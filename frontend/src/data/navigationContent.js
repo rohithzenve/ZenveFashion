@@ -33,6 +33,7 @@ export const footerContent = {
         { label: 'Journal', to: '/journal' },
         { label: 'Contact', to: '/contact' },
         { label: 'Store', to: '/store' },
+        { label: 'Terms & Conditions', to: '/terms' },
       ],
     },
     {

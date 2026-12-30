@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Trash2 } from 'lucide-react'
+import { AlertCircle, Trash2 } from 'lucide-react'
 import { formatPrice, getFinalPrice } from '../../utils/priceUtils'
 import { getItemOptionLabels } from '../../utils/cartUtils'
 import ConfirmDialog from '../common/ConfirmDialog'
@@ -8,12 +8,25 @@ import QuantityStepper from '../common/QuantityStepper'
 
 function CartItemRow({ item, onQuantityChange, onRemove }) {
   const [isConfirmingRemove, setIsConfirmingRemove] = useState(false)
+  const [stockAlert, setStockAlert] = useState('')
   const hasDiscount = item.discountPercent > 0
   const optionLabels = getItemOptionLabels(item)
+  const hasStockLimit =
+    item.stock !== undefined && item.stock !== null && Number(item.stock) > 0
+  const maxStock = hasStockLimit ? Number(item.stock) : null
 
   const handleConfirmRemove = () => {
     setIsConfirmingRemove(false)
     onRemove(item.lineId)
+  }
+
+  const handleQuantityChange = (quantity) => {
+    setStockAlert('')
+    onQuantityChange(item.lineId, quantity)
+  }
+
+  const handleLimitReached = (limit) => {
+    setStockAlert(`Only ${limit} products left in stock.`)
   }
 
   return (
@@ -65,7 +78,9 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
         <div className="mt-auto flex items-center justify-between gap-4 pt-4">
           <QuantityStepper
             value={item.quantity}
-            onChange={(quantity) => onQuantityChange(item.lineId, quantity)}
+            max={maxStock}
+            onChange={handleQuantityChange}
+            onLimitReached={hasStockLimit ? handleLimitReached : undefined}
           />
           <button
             type="button"
@@ -76,6 +91,13 @@ function CartItemRow({ item, onQuantityChange, onRemove }) {
             Remove
           </button>
         </div>
+
+        {stockAlert && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600">
+            <AlertCircle size={14} className="shrink-0" />
+            <span>{stockAlert}</span>
+          </p>
+        )}
       </div>
 
       {isConfirmingRemove && (
