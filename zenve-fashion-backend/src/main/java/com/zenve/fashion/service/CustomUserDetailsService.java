@@ -5,7 +5,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.zenve.fashion.entity.User;
 import com.zenve.fashion.enums.UserRole;
 import com.zenve.fashion.repository.UserRepository;
 

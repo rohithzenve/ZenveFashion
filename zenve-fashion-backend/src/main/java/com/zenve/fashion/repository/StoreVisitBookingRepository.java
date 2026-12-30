@@ -19,4 +19,7 @@ public interface StoreVisitBookingRepository extends JpaRepository<StoreVisitBoo
 
     boolean existsByUserIdAndSlotIdAndBookingStatusIn(
             Long userId, Long slotId, Collection<BookingStatus> statuses);
+    
+	List<StoreVisitBooking> findBySlotIdAndBookingStatusInAndReminderSentFalse(Long slotId,
+			Collection<BookingStatus> statuses);
 }

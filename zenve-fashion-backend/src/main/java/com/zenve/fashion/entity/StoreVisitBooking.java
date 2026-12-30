@@ -1,5 +1,6 @@
 package com.zenve.fashion.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -36,4 +37,6 @@ public class StoreVisitBooking {
     private String remarks;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    @Column(name = "reminder_sent", nullable = false)
+    private Boolean reminderSent = false;
 }

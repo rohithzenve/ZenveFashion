@@ -19,4 +19,6 @@ public interface StoreVisitSlotRepository extends JpaRepository<StoreVisitSlot, 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT s FROM StoreVisitSlot s WHERE s.slotId IN :slotIds ORDER BY s.slotId")
     List<StoreVisitSlot> findAllForUpdate(@Param("slotIds") Collection<Long> slotIds);
+    
+    List<StoreVisitSlot> findByVisitDate(LocalDate visitDate);
 }

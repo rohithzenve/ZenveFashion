@@ -11,18 +11,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.zenve.fashion.dto.CreateOrderRequest;
 import com.zenve.fashion.dto.OrderItemRequest;
 import com.zenve.fashion.dto.PaymentConfirmationRequest;
-import com.zenve.fashion.dto.RefundRequest;
 import com.zenve.fashion.entity.Order;
 import com.zenve.fashion.entity.OrderItem;
 import com.zenve.fashion.entity.OrderStatusHistory;
 import com.zenve.fashion.entity.Payment;
-import com.zenve.fashion.entity.Refund;
 import com.zenve.fashion.enums.OrderStatus;
 import com.zenve.fashion.enums.PaymentStatus;
 import com.zenve.fashion.repository.OrderRepository;
 import com.zenve.fashion.repository.OrderStatusHistoryRepository;
 import com.zenve.fashion.repository.PaymentRepository;
-import com.zenve.fashion.repository.RefundRepository;
 
 @Service
 public class OrderService {
@@ -31,17 +28,14 @@ public class OrderService {
 	private final OrderStatusHistoryRepository orderStatusHistoryRepository;
 	private final PaymentRepository paymentRepository;
 	private final ProductStockService productStockService;
-	private final RefundRepository refundRepository;
 
 	public OrderService(OrderRepository orderRepository, OrderStatusHistoryRepository orderStatusHistoryRepository,
-			PaymentRepository paymentRepository, ProductStockService productStockService,
-			RefundRepository refundRepository) {
+			PaymentRepository paymentRepository, ProductStockService productStockService) {
 
 		this.orderRepository = orderRepository;
 		this.orderStatusHistoryRepository = orderStatusHistoryRepository;
 		this.paymentRepository = paymentRepository;
 		this.productStockService = productStockService;
-		this.refundRepository = refundRepository;
 	}
 
 	/**
@@ -228,76 +222,6 @@ public class OrderService {
 	}
 
 	/**
-	 * Create a refund request.
-	 */
-	@Transactional
-	public Refund requestRefund(Long orderId, RefundRequest refundRequest) {
-
-		Order order = get(orderId);
-
-		if (order.getPaymentStatus() != PaymentStatus.SUCCESS
-				&& order.getPaymentStatus() != PaymentStatus.REFUND_PENDING) {
-
-			throw new IllegalStateException("Refund is available only for a successfully paid order.");
-		}
-
-		BigDecimal alreadyRefundedAmount = refundRepository.findByOrder_OrderIdOrderByCreatedAtDesc(orderId).stream()
-				.filter(refund -> !"FAILED".equals(refund.getRefundStatus())).map(Refund::getAmount)
-				.reduce(BigDecimal.ZERO, BigDecimal::add);
-
-		BigDecimal remainingRefundAmount = order.getTotalAmount().subtract(alreadyRefundedAmount);
-
-		if (refundRequest.amount().compareTo(remainingRefundAmount) > 0) {
-			throw new IllegalArgumentException("Refund exceeds remaining paid amount.");
-		}
-
-		Refund refund = new Refund();
-
-		refund.setOrder(order);
-		refund.setRefundReference("RFD-" + UUID.randomUUID());
-		refund.setAmount(refundRequest.amount());
-		refund.setReason(refundRequest.reason());
-		refund.setRefundStatus("REQUESTED");
-
-		refundRepository.save(refund);
-
-		changeOrderStatus(order, OrderStatus.REFUND_PENDING, "Refund requested: " + refund.getRefundReference());
-
-		order.setPaymentStatus(PaymentStatus.REFUND_PENDING);
-
-		return refund;
-	}
-
-	/**
-	 * Update refund status after gateway confirmation.
-	 */
-	@Transactional
-	public Refund markRefundSuccess(Long refundId, String gatewayRefundId) {
-
-		Refund refund = refundRepository.findById(refundId)
-				.orElseThrow(() -> new NoSuchElementException("Refund not found."));
-
-		refund.setRefundStatus("SUCCESS");
-		refund.setGatewayRefundId(gatewayRefundId);
-
-		Order order = refund.getOrder();
-
-		List<Refund> refunds = refundRepository.findByOrder_OrderIdOrderByCreatedAtDesc(order.getOrderId());
-
-		boolean allRefundsCompleted = refunds.stream()
-				.allMatch(existingRefund -> "SUCCESS".equals(existingRefund.getRefundStatus()));
-
-		if (allRefundsCompleted) {
-
-			order.setPaymentStatus(PaymentStatus.REFUNDED);
-
-			changeOrderStatus(order, OrderStatus.REFUNDED, "Refund completed.");
-		}
-
-		return refund;
-	}
-
-	/**
 	 * Get order by ID.
 	 */
 	@Transactional(readOnly = true)
@@ -335,17 +259,6 @@ public class OrderService {
 		get(orderId);
 
 		return orderStatusHistoryRepository.findByOrder_OrderIdOrderByCreatedAtAsc(orderId);
-	}
-
-	/**
-	 * Get refunds for an order.
-	 */
-	@Transactional(readOnly = true)
-	public List<Refund> refunds(Long orderId) {
-
-		get(orderId);
-
-		return refundRepository.findByOrder_OrderIdOrderByCreatedAtDesc(orderId);
 	}
 
 	/**

@@ -1,7 +1,6 @@
 package com.zenve.fashion.controller;
 
 import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,12 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.zenve.fashion.dto.CancelOrderRequest;
 import com.zenve.fashion.dto.CreateOrderRequest;
 import com.zenve.fashion.dto.PaymentConfirmationRequest;
-import com.zenve.fashion.dto.RefundRequest;
 import com.zenve.fashion.entity.Order;
 import com.zenve.fashion.entity.OrderStatusHistory;
-import com.zenve.fashion.entity.Refund;
 import com.zenve.fashion.service.OrderService;
-
 import jakarta.validation.Valid;
 
 @RestController
@@ -69,16 +65,5 @@ public class OrderController {
 	@GetMapping("/{id}/history")
 	public List<OrderStatusHistory> history(@PathVariable Long id) {
 		return service.history(id);
-	}
-
-	@PostMapping("/{id}/refunds")
-	@ResponseStatus(HttpStatus.CREATED)
-	public Refund refund(@PathVariable Long id, @Valid @RequestBody RefundRequest r) {
-		return service.requestRefund(id, r);
-	}
-
-	@GetMapping("/{id}/refunds")
-	public List<Refund> refunds(@PathVariable Long id) {
-		return service.refunds(id);
 	}
 }
