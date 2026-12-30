@@ -152,35 +152,22 @@ public class CartService {
         return new CartSummaryResponse(itemCount, subtotal, couponCode, discount, delivery, total, couponMessage);
     }
 
-    private CartItemResponse toResponse(CartItem item) {
-        Product product = findProduct(item.getProductId());
 
-        String size = variantRepository.findById(item.getVariantId())
-                .map(ProductVariant::getSize)
-                .orElse(null);
+	private CartItemResponse toResponse(CartItem item) {
+		Product product = findProduct(item.getProductId());
 
-        return new CartItemResponse(
-                item.getCartItemId(),
-                item.getProductId(),
-                product.getTitle(),
-                product.getThumbnailUrl(),
-                item.getVariantId(),
-                size,
-                item.getQuantity(),
-                item.getUnitPrice(),
-                item.getUnitPrice().multiply(
-                        BigDecimal.valueOf(item.getQuantity())
-                ),
-                item.getOwnerSize(),
-                item.getPetId(),
-                item.getPetGender(),
-                item.getPetSize(),
-                inventoryRepository.availableQuantity(item.getVariantId())
-                        >= item.getQuantity(),
-                product.getBrand(),
-                product.getColor()
-        );
-    }
+		String size = variantRepository.findById(item.getVariantId()).map(ProductVariant::getSize).orElse(null);
+
+		int availableStock = inventoryRepository.availableQuantity(item.getVariantId());
+
+		return new CartItemResponse(item.getCartItemId(), item.getProductId(), product.getTitle(),
+				product.getThumbnailUrl(), item.getVariantId(), size, item.getQuantity(), item.getUnitPrice(),
+				item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())), item.getOwnerSize(),
+				item.getPetId(), item.getPetGender(), item.getPetSize(),
+				availableStock >= item.getQuantity(),availableStock,
+				product.getBrand(), product.getColor());
+	}
+
 
     private Product findProduct(String productId) {
         return productRepository.findById(productId)

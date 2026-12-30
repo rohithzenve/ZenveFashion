@@ -25,25 +25,28 @@ public final class CartDtos {
     public record UpdateCartItemRequest(@NotNull @Min(1) Integer quantity) {
     }
 
-    public record CartItemResponse(
-            Long itemId,
-            String productId,
-            String title,
-            String thumbnailUrl,
-            Long variantId,
-            String size,
-            int quantity,
-            BigDecimal unitPrice,
-            BigDecimal lineTotal,
-            String ownerSize,
-            Long petId,
-            String petGender,
-            String petSize,
-            boolean inStock,
-            String brand,
-            String color
-    ) {
-    }
+
+public record CartItemResponse(
+        Long itemId,
+        String productId,
+        String title,
+        String thumbnailUrl,
+        Long variantId,
+        String size,
+        int quantity,
+        BigDecimal unitPrice,
+        BigDecimal lineTotal,
+        String ownerSize,
+        Long petId,
+        String petGender,
+        String petSize,
+        boolean inStock,
+        int availableStock,
+        String brand,
+        String color
+) {
+}
+
 
     public record CartSummaryResponse(
             int itemCount,
