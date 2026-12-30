@@ -14,6 +14,22 @@ import { smallGoldButton, smallOutlineButton } from "./orderButtonStyles";
 function OrderCard({ order, onAction }) {
   if (!order) return null;
 
+  // DEBUG: Inspect the actual backend response.
+  console.log("ORDER OBJECT:", order);
+
+  const dateKeys = Object.keys(order).filter((key) => {
+    const normalizedKey = key.toLowerCase();
+
+    return (
+      normalizedKey.includes("date") ||
+      normalizedKey.includes("created") ||
+      normalizedKey.includes("placed") ||
+      normalizedKey.includes("time")
+    );
+  });
+
+  console.log("ORDER DATE KEYS:", dateKeys);
+
   const orderId = order.orderId ?? order.orderNumber ?? order.id;
 
   const status = String(order.status ?? order.orderStatus ?? "").toLowerCase();
@@ -42,7 +58,18 @@ function OrderCard({ order, onAction }) {
       ? order.orderItems
       : [];
 
-  const placedAt = order.placedAt ?? order.createdAt ?? order.orderDate;
+  // Existing supported date fields.
+  const placedAt =
+    order.placedAt ??
+    order.createdAt ??
+    order.orderDate ??
+    order.created_at ??
+    order.order_date ??
+    order.orderedAt ??
+    order.timestamp ??
+    null;
+
+  console.log("SELECTED ORDER DATE:", placedAt);
 
   const itemCount = items.reduce(
     (count, item) => count + Number(item.quantity ?? 1),
@@ -55,6 +82,7 @@ function OrderCard({ order, onAction }) {
       <div className="bg-[#F7F6F0] px-5 py-4 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+            {/* Order Date */}
             <div>
               <div className="mb-1 flex items-center gap-1.5 text-muted">
                 <CalendarDays size={13} />
@@ -62,20 +90,24 @@ function OrderCard({ order, onAction }) {
                   Order date
                 </p>
               </div>
+
               <p className="text-sm font-medium text-forest-900">
-                {placedAt ? formatOrderDate(placedAt) : "—"}
+                {placedAt ? formatOrderDate(placedAt) : "Date unavailable"}
               </p>
             </div>
 
+            {/* Order Total */}
             <div>
               <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
                 Order total
               </p>
+
               <p className="text-sm font-semibold text-forest-900">
                 {formatPrice(Number(total) || 0)}
               </p>
             </div>
 
+            {/* Ship To */}
             <div>
               <div className="mb-1 flex items-center gap-1.5 text-muted">
                 <MapPin size={13} />
@@ -83,11 +115,13 @@ function OrderCard({ order, onAction }) {
                   Ship to
                 </p>
               </div>
+
               <p className="truncate text-sm font-medium text-forest-900">
                 {shipTo}
               </p>
             </div>
 
+            {/* Order Number */}
             <div>
               <div className="mb-1 flex items-center gap-1.5 text-muted">
                 <Package size={13} />
@@ -95,6 +129,7 @@ function OrderCard({ order, onAction }) {
                   Order number
                 </p>
               </div>
+
               <p className="truncate text-sm font-medium text-forest-900">
                 {orderId ?? "—"}
               </p>
