@@ -20,7 +20,6 @@ public class AddressService {
     private final AddressRepository addressRepository;
     private final UserRepository userRepository;
 
-    // ADD ADDRESS
     @Transactional
     public Address addAddress(
             Long userId,
@@ -57,14 +56,12 @@ public class AddressService {
         address.setAddressType(
                 request.getAddressType().name());
 
-        // First address automatically becomes default
         if (count == 0) {
 
             address.setDefault(true);
 
         } else if (Boolean.TRUE.equals(request.getIsDefault())) {
 
-            // User explicitly selects new address as default
             clearDefaultAddresses(userId);
 
             address.setDefault(true);
@@ -78,14 +75,12 @@ public class AddressService {
     }
 
 
-    // GET ALL ADDRESSES
     public List<Address> getAddresses(Long userId) {
 
         return addressRepository.findByUserUserId(userId);
     }
 
 
-    // GET DEFAULT ADDRESS
     public Address getDefaultAddress(Long userId) {
 
         return addressRepository
@@ -96,7 +91,6 @@ public class AddressService {
     }
 
 
-    // UPDATE ADDRESS
     @Transactional
     public Address updateAddress(
             Long userId,
@@ -132,7 +126,6 @@ public class AddressService {
     }
 
 
-    // DELETE ADDRESS
     @Transactional
     public void deleteAddress(
             Long userId,
@@ -144,8 +137,6 @@ public class AddressService {
 
         addressRepository.delete(address);
 
-        // If default address is deleted,
-        // make another existing address default
         if (wasDefault) {
 
             List<Address> addresses =
@@ -163,7 +154,6 @@ public class AddressService {
     }
 
 
-    // SET DEFAULT ADDRESS
     @Transactional
     public void setDefault(
             Long userId,
@@ -179,7 +169,6 @@ public class AddressService {
     }
 
 
-    // GET ADDRESS BY ID
     public Address getAddress(
             Long userId,
             Long addressId) {
@@ -193,7 +182,6 @@ public class AddressService {
     }
 
 
-    // CLEAR EXISTING DEFAULT ADDRESSES
     private void clearDefaultAddresses(Long userId) {
 
         addressRepository.findByUserUserId(userId)
