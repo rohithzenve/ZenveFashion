@@ -42,7 +42,7 @@ public class Address {
 
     private String addressType;
 
-    private boolean isDefault;
+    private boolean isDefault = false;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

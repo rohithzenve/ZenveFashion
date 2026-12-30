@@ -46,7 +46,6 @@ public class SecurityConfig {
                 "/oauth2/**",
                 "/login/**",
                 "/api/categories/**",
-                "/api/homepage/**",
                 "/api/products/**",
                 "/api/search",
                 "/api/search/**"

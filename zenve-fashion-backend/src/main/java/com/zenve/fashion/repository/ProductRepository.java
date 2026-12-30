@@ -127,4 +127,12 @@ public interface ProductRepository extends JpaRepository<Product, String> {
     long countByCategory(String category);
 
     long countByAudienceType(String audienceType);
+
+	@Query("""
+			SELECT p FROM Product p
+			WHERE p.season IS NOT NULL
+			  AND TRIM(p.season) <> ''
+			  AND LOWER(p.season) <> 'all'
+			""")
+	Page<Product> findSeasonalProducts(Pageable pageable);
 }

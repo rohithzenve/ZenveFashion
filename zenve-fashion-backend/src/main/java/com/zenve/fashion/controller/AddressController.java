@@ -1,6 +1,5 @@
 package com.zenve.fashion.controller;
 
-
 import org.springframework.security.core.Authentication;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,62 +22,44 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AddressController {
 
-    private final AddressService addressService;
+	private final AddressService addressService;
 
-    @PostMapping
-    public ResponseEntity<?> add(
-            Authentication auth,
-            @RequestBody AddressRequest request) {
+	@PostMapping
+	public ResponseEntity<?> add(Authentication auth, @RequestBody AddressRequest request) {
+		Long userId = Long.valueOf(auth.getName());
+		return ResponseEntity.ok(addressService.addAddress(userId, request));
+	}
 
-        Long userId = Long.valueOf(auth.getName());
+	@GetMapping
+	public ResponseEntity<?> getAll(Authentication auth) {
+		Long userId = Long.valueOf(auth.getName());
+		return ResponseEntity.ok(addressService.getAddresses(userId));
+	}
 
-        return ResponseEntity.ok(
-            addressService.addAddress(userId, request));
-    }
+	@GetMapping("/default")
+	public ResponseEntity<?> getDefault(Authentication auth) {
+		Long userId = Long.valueOf(auth.getName());
+		return ResponseEntity.ok(addressService.getDefaultAddress(userId));
+	}
 
-    @GetMapping
-    public ResponseEntity<?> getAll(Authentication auth) {
+	@PutMapping("/{id}")
+	public ResponseEntity<?> update(Authentication auth, @PathVariable Long id, @RequestBody AddressRequest request) {
+		Long userId = Long.valueOf(auth.getName());
+		return ResponseEntity.ok(addressService.updateAddress(userId, id, request));
+	}
 
-        Long userId = Long.valueOf(auth.getName());
+	@DeleteMapping("/{id}")
+	public ResponseEntity<?> delete(Authentication auth, @PathVariable Long id) {
+		Long userId = Long.valueOf(auth.getName());
+		addressService.deleteAddress(userId, id);
+		return ResponseEntity.ok("Address deleted");
+	}
 
-        return ResponseEntity.ok(
-            addressService.getAddresses(userId));
-    }
+	@PatchMapping("/{id}/default")
+	public ResponseEntity<?> setDefault(Authentication auth, @PathVariable Long id) {
+		Long userId = Long.valueOf(auth.getName());
+		addressService.setDefault(userId, id);
+		return ResponseEntity.ok("Default address updated");
+	}
 
-    @PutMapping("/{id}")
-    public ResponseEntity<?> update(
-            Authentication auth,
-            @PathVariable Long id,
-            @RequestBody AddressRequest request) {
-
-        Long userId = Long.valueOf(auth.getName());
-
-        return ResponseEntity.ok(
-            addressService.updateAddress(userId, id, request));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(
-            Authentication auth,
-            @PathVariable Long id) {
-
-        Long userId = Long.valueOf(auth.getName());
-
-        addressService.deleteAddress(userId, id);
-
-        return ResponseEntity.ok("Address deleted");
-    }
-
-    @PatchMapping("/{id}/default")
-    public ResponseEntity<?> setDefault(
-            Authentication auth,
-            @PathVariable Long id) {
-
-        Long userId = Long.valueOf(auth.getName());
-
-        addressService.setDefault(userId, id);
-
-        return ResponseEntity.ok(
-            "Default address updated");
-    }
 }

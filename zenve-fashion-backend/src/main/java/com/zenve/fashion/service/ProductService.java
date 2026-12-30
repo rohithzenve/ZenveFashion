@@ -1,13 +1,24 @@
 package com.zenve.fashion.service;
 
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
 import com.zenve.fashion.dto.PagedResponse;
 import com.zenve.fashion.dto.ProductDetailResponse;
 import com.zenve.fashion.dto.ProductFilter;
 import com.zenve.fashion.dto.ProductSummaryResponse;
 import com.zenve.fashion.dto.VariantResponse;
 import com.zenve.fashion.entity.Category;
+import com.zenve.fashion.entity.Inventory;
 import com.zenve.fashion.entity.Product;
-import com.zenve.fashion.entity.ProductVariant;
 import com.zenve.fashion.exceptions.InvalidRequestException;
 import com.zenve.fashion.exceptions.ResourceNotFoundException;
 import com.zenve.fashion.repository.CategoryRepository;
@@ -15,18 +26,6 @@ import com.zenve.fashion.repository.InventoryRepository;
 import com.zenve.fashion.repository.ProductRepository;
 import com.zenve.fashion.repository.ProductVariantRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.function.Function;
-import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -92,21 +91,16 @@ public class ProductService {
     }
 
 
-    public List<VariantResponse> getVariants(String productId) {
+	public List<VariantResponse> getVariants(String productId) {
 
-        findProduct(productId);
-
-        List<ProductVariant> variants =
-                variantRepository.findByProductIdAndActiveTrue(productId);
-        return variants.stream()
-                .map(variant -> VariantResponse.from(
-                        variant,
-                        inventoryRepository.availableQuantity(
-                                variant.getVariantId()
-                        )
-                ))
-                .toList();
-    }
+		findProduct(productId);
+		return variantRepository.findByProductIdAndActiveTrue(productId).stream().map(variant -> {
+			Inventory inventory = inventoryRepository.findByVariantId(variant.getVariantId()).orElse(null);
+			String color = inventory != null ? inventory.getColor() : "";
+			int availableQuantity = inventory != null ? inventory.getAvailableQuantity() : 0;
+			return VariantResponse.from(variant, color, availableQuantity);
+		}).toList();
+	}
 
     public long countProductsInCategory(String categoryName) {
         return productRepository.countByCategory(categoryName);
